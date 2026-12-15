@@ -1,8 +1,10 @@
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import { env } from "../config/env.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import { userRepository } from "../repositories/user-repository.ts";
 import { HttpError } from "../utils/http-error.ts";
-import type { RegisterInput } from "../validators/auth-validator.ts";
+import type { LoginInput, RegisterInput } from "../validators/auth-validator.ts";
 
 export async function registerUser(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, 12);
@@ -24,4 +26,23 @@ export async function registerUser(input: RegisterInput) {
 
     throw error;
   }
+}
+
+export async function loginUser(input: LoginInput) {
+  const user = await userRepository.findForLogin(input.email);
+
+  if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) {
+    throw new HttpError(401, "Invalid email or password");
+  }
+
+  const token = jwt.sign({}, env.jwtSecret, {
+    algorithm: "HS256",
+    subject: user.id,
+    expiresIn: "1h"
+  });
+
+  return {
+    token,
+    user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }
+  };
 }
