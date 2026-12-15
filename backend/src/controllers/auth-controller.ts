@@ -21,3 +21,15 @@ export const login: RequestHandler<Record<string, string>, unknown, LoginInput> 
     data
   });
 };
+
+export const getCurrentUser: RequestHandler = (request, response) => {
+  if (!request.user) {
+    throw new Error("Authenticated user is missing");
+  }
+
+  response.status(200).json({
+    success: true,
+    message: "User retrieved successfully",
+    data: { user: request.user }
+  });
+};

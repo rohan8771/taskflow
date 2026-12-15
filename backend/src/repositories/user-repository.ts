@@ -26,5 +26,12 @@ export const userRepository = {
       where: { email },
       select: { id: true, name: true, email: true, createdAt: true, passwordHash: true }
     });
+  },
+
+  findById(id: string) {
+    return prisma.user.findUnique({
+      where: { id },
+      select: { id: true, name: true, email: true, createdAt: true }
+    });
   }
 };
