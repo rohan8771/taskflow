@@ -1,4 +1,5 @@
 import express from "express";
+import { prisma } from "./config/prisma.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 
 const app = express();
@@ -9,6 +10,15 @@ app.get("/api/health", (_request, response) => {
   response.status(200).json({
     success: true,
     message: "TaskFlow API is healthy",
+    data: { status: "ok" }
+  });
+});
+
+app.get("/api/health/db", async (_request, response) => {
+  await prisma.$queryRaw`SELECT 1`;
+  response.status(200).json({
+    success: true,
+    message: "Database connection is healthy",
     data: { status: "ok" }
   });
 });
