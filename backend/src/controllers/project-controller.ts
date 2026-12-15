@@ -1,8 +1,8 @@
 import type { RequestHandler } from "express";
-import { createProject, getProject, getProjects } from "../services/project-service.ts";
-import type { CreateProjectInput } from "../validators/project-validator.ts";
+import { createProject, deleteProject, getProject, getProjects, updateProject } from "../services/project-service.ts";
+import type { ProjectInput } from "../validators/project-validator.ts";
 
-export const create: RequestHandler<Record<string, string>, unknown, CreateProjectInput> = async (request, response) => {
+export const create: RequestHandler<Record<string, string>, unknown, ProjectInput> = async (request, response) => {
   if (!request.user) {
     throw new Error("Authenticated user is missing");
   }
@@ -41,5 +41,33 @@ export const getById: RequestHandler<{ id: string }> = async (request, response)
     success: true,
     message: "Project retrieved successfully",
     data: { project }
+  });
+};
+
+export const update: RequestHandler<{ id: string }, unknown, ProjectInput> = async (request, response) => {
+  if (!request.user) {
+    throw new Error("Authenticated user is missing");
+  }
+
+  const project = await updateProject(request.user.id, request.params.id, request.body);
+
+  response.status(200).json({
+    success: true,
+    message: "Project updated successfully",
+    data: { project }
+  });
+};
+
+export const remove: RequestHandler<{ id: string }> = async (request, response) => {
+  if (!request.user) {
+    throw new Error("Authenticated user is missing");
+  }
+
+  await deleteProject(request.user.id, request.params.id);
+
+  response.status(200).json({
+    success: true,
+    message: "Project deleted successfully",
+    data: {}
   });
 };

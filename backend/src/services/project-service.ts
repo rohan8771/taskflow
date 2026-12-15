@@ -1,8 +1,9 @@
+import { Prisma } from "../generated/prisma/client.ts";
 import { projectRepository } from "../repositories/project-repository.ts";
 import { HttpError } from "../utils/http-error.ts";
-import type { CreateProjectInput } from "../validators/project-validator.ts";
+import type { ProjectInput } from "../validators/project-validator.ts";
 
-export function createProject(userId: string, input: CreateProjectInput) {
+export function createProject(userId: string, input: ProjectInput) {
   return projectRepository.create({
     userId,
     name: input.name,
@@ -22,4 +23,30 @@ export async function getProject(userId: string, projectId: string) {
   }
 
   return project;
+}
+
+function handleProjectWriteError(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+    throw new HttpError(404, "Project not found");
+  }
+  throw error;
+}
+
+export async function updateProject(userId: string, projectId: string, input: ProjectInput) {
+  try {
+    return await projectRepository.update(projectId, userId, {
+      name: input.name,
+      description: input.description ?? null
+    });
+  } catch (error: unknown) {
+    handleProjectWriteError(error);
+  }
+}
+
+export async function deleteProject(userId: string, projectId: string) {
+  try {
+    await projectRepository.delete(projectId, userId);
+  } catch (error: unknown) {
+    handleProjectWriteError(error);
+  }
 }

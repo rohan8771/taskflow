@@ -2,14 +2,14 @@ import type { RequestHandler } from "express";
 import { z } from "zod";
 import { validateBody } from "../middleware/validate-body.ts";
 
-const createProjectSchema = z.strictObject({
+const projectSchema = z.strictObject({
   name: z.string().trim().min(1, "Project name is required").max(150, "Project name must be at most 150 characters"),
   description: z.string().nullable().optional()
 });
 
-export type CreateProjectInput = z.infer<typeof createProjectSchema>;
+export type ProjectInput = z.infer<typeof projectSchema>;
 
-export const validateProjectCreation = validateBody(createProjectSchema);
+export const validateProject = validateBody(projectSchema);
 
 export const validateProjectId: RequestHandler<{ id: string }> = (request, response, next) => {
   if (!z.string().uuid().safeParse(request.params.id).success) {
