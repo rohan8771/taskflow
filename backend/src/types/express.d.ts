@@ -1,3 +1,5 @@
+import type { TaskFilters } from "../dto/task-filters.ts";
+
 declare global {
   namespace Express {
     interface Request {
@@ -7,6 +9,7 @@ declare global {
         email: string;
         createdAt: Date;
       };
+      taskFilters?: TaskFilters;
     }
   }
 }

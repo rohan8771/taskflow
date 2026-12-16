@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { validateBody } from "../middleware/validate-body.ts";
+import { taskFiltersSchema } from "../dto/task-filters.ts";
 
 const createTaskSchema = z.strictObject({
   projectId: z.string().uuid("Project ID must be a valid UUID"),
@@ -18,6 +19,25 @@ export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;
 
 export const validateTaskCreation = validateBody(createTaskSchema);
 export const validateTaskUpdate = validateBody(updateTaskSchema);
+
+export const validateTaskFilters: RequestHandler = (request, response, next) => {
+  const result = taskFiltersSchema.safeParse(request.query);
+
+  if (!result.success) {
+    response.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: result.error.issues.map((issue) => ({
+        field: issue.path.map(String).join(".") || "query",
+        message: issue.message
+      }))
+    });
+    return;
+  }
+
+  request.taskFilters = result.data;
+  next();
+};
 
 export const validateTaskId: RequestHandler<{ id: string }> = (request, response, next) => {
   if (!z.string().uuid().safeParse(request.params.id).success) {

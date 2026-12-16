@@ -21,7 +21,11 @@ export const list: RequestHandler = async (request, response) => {
     throw new Error("Authenticated user is missing");
   }
 
-  const tasks = await getTasks(request.user.id);
+  if (!request.taskFilters) {
+    throw new Error("Validated task filters are missing");
+  }
+
+  const tasks = await getTasks(request.user.id, request.taskFilters);
 
   response.status(200).json({
     success: true,

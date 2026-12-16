@@ -1,6 +1,7 @@
 import { Prisma } from "../generated/prisma/client.ts";
 import { projectRepository } from "../repositories/project-repository.ts";
 import { taskRepository } from "../repositories/task-repository.ts";
+import type { TaskFilters } from "../dto/task-filters.ts";
 import { HttpError } from "../utils/http-error.ts";
 import type { CreateTaskInput, UpdateTaskInput } from "../validators/task-validator.ts";
 
@@ -23,8 +24,8 @@ export async function createTask(userId: string, input: CreateTaskInput) {
   });
 }
 
-export function getTasks(userId: string) {
-  return taskRepository.findAllByUser(userId);
+export function getTasks(userId: string, filters: TaskFilters) {
+  return taskRepository.findAllByUser(userId, filters);
 }
 
 export async function getTask(userId: string, taskId: string) {

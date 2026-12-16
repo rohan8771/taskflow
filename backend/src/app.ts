@@ -2,6 +2,7 @@ import express from "express";
 import { prisma } from "./config/prisma.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 import authRouter from "./routes/auth-routes.ts";
+import dashboardRouter from "./routes/dashboard-routes.ts";
 import projectRouter from "./routes/project-routes.ts";
 import taskRouter from "./routes/task-routes.ts";
 
@@ -9,6 +10,7 @@ const app = express();
 
 app.use(express.json());
 app.use("/api/auth", authRouter);
+app.use("/api/dashboard", dashboardRouter);
 app.use("/api/projects", projectRouter);
 app.use("/api/tasks", taskRouter);
 
