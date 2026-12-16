@@ -1,0 +1,49 @@
+<main class="dashboard-page">
+  <header class="dashboard-header">
+    <div>
+      <p class="eyebrow">TASKFLOW</p>
+      <h1>Dashboard</h1>
+    </div>
+    <button type="button" class="logout-button" (click)="logout()">Log out</button>
+  </header>
+
+  <section class="dashboard-content">
+    <h2>Overview</h2>
+
+    @if (isLoading()) {
+      <p class="message">Loading dashboard...</p>
+    } @else if (errorMessage()) {
+      <div class="error-state">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="loadDashboard()">Try again</button>
+      </div>
+    } @else if (summary(); as data) {
+      <div class="summary-grid">
+        <article class="summary-card">
+          <p>Total projects</p>
+          <strong>{{ data.totalProjects }}</strong>
+        </article>
+        <article class="summary-card">
+          <p>Total tasks</p>
+          <strong>{{ data.totalTasks }}</strong>
+        </article>
+        <article class="summary-card">
+          <p>Pending</p>
+          <strong>{{ data.pendingTasks }}</strong>
+        </article>
+        <article class="summary-card">
+          <p>In progress</p>
+          <strong>{{ data.tasksInProgress }}</strong>
+        </article>
+        <article class="summary-card">
+          <p>Completed</p>
+          <strong>{{ data.completedTasks }}</strong>
+        </article>
+        <article class="summary-card overdue-card">
+          <p>Overdue</p>
+          <strong>{{ data.overdueTasks }}</strong>
+        </article>
+      </div>
+    }
+  </section>
+</main>

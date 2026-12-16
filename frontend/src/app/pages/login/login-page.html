@@ -50,9 +50,6 @@
       @if (apiError()) {
         <p class="field-error">{{ apiError() }}</p>
       }
-      @if (formMessage()) {
-        <p class="form-message">{{ formMessage() }}</p>
-      }
     </form>
 
     <p class="signup-note">New to TaskFlow? <a routerLink="/register">Create an account</a></p>

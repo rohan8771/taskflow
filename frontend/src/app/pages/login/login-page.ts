@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -11,11 +11,13 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './login-page.css',
 })
 export class LoginPage {
-  formMessage = signal('');
   apiError = signal('');
   isSubmitting = signal(false);
 
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+  ) {}
 
   loginForm = new FormGroup({
     email: new FormControl('', {
@@ -29,7 +31,6 @@ export class LoginPage {
   });
 
   onSubmit(): void {
-    this.formMessage.set('');
     this.apiError.set('');
 
     if (this.loginForm.invalid) {
@@ -41,9 +42,9 @@ export class LoginPage {
     const { email, password } = this.loginForm.getRawValue();
 
     this.authService.login(email, password).subscribe({
-      next: (response) => {
+      next: () => {
         this.isSubmitting.set(false);
-        this.formMessage.set(`Welcome, ${response.data.user.name}!`);
+        this.router.navigateByUrl('/dashboard');
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
