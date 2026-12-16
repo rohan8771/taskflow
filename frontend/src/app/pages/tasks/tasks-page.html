@@ -1,0 +1,196 @@
+<main class="tasks-page">
+  <header class="tasks-header">
+    <div>
+      <p class="eyebrow">TASKFLOW</p>
+      <h1>Tasks</h1>
+    </div>
+    <nav>
+      <a routerLink="/dashboard">Dashboard</a>
+      <a routerLink="/projects">Projects</a>
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="projects().length === 0"
+        (click)="openCreateForm()"
+      >
+        New task
+      </button>
+    </nav>
+  </header>
+
+  <section class="tasks-content">
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="success-message">{{ successMessage() }}</p>
+    }
+
+    <section class="filters-card">
+      <h2>Filter tasks</h2>
+      <form [formGroup]="filtersForm">
+        <label>
+          Status
+          <select formControlName="status" (change)="applyFilters()">
+            <option value="">All statuses</option>
+            <option value="TODO">To do</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="DONE">Done</option>
+          </select>
+        </label>
+
+        <label>
+          Priority
+          <select formControlName="priority" (change)="applyFilters()">
+            <option value="">All priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+          </select>
+        </label>
+
+        <label>
+          Project
+          <select formControlName="projectId" (change)="applyFilters()">
+            <option value="">All projects</option>
+            @for (project of projects(); track project.id) {
+              <option [value]="project.id">{{ project.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Due date
+          <select formControlName="overdue" (change)="applyFilters()">
+            <option value="">Any due date</option>
+            <option value="true">Overdue</option>
+            <option value="false">Not overdue</option>
+          </select>
+        </label>
+
+        <button type="button" class="secondary-button" (click)="clearFilters()">Clear filters</button>
+      </form>
+    </section>
+
+    @if (isFormOpen()) {
+      <section class="task-form-card">
+        <h2>{{ editingTask() ? 'Edit task' : 'Create a task' }}</h2>
+        <form [formGroup]="taskForm" (ngSubmit)="saveTask()" novalidate>
+          <div class="form-field">
+            <label for="task-project">Project</label>
+            <select id="task-project" formControlName="projectId">
+              <option value="">Choose a project</option>
+              @for (project of projects(); track project.id) {
+                <option [value]="project.id">{{ project.name }}</option>
+              }
+            </select>
+            @if (taskForm.controls.projectId.touched && taskForm.controls.projectId.hasError('required')) {
+              <p class="field-error">Choose a project.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="task-title">Title</label>
+            <input id="task-title" type="text" formControlName="title" maxlength="255" />
+            @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('required')) {
+              <p class="field-error">Task title is required.</p>
+            }
+            @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('pattern')) {
+              <p class="field-error">Task title cannot be blank.</p>
+            }
+            @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('maxlength')) {
+              <p class="field-error">Task title must be at most 255 characters.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="task-description">Description</label>
+            <textarea id="task-description" formControlName="description" rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-field">
+              <label for="task-status">Status</label>
+              <select id="task-status" formControlName="status">
+                <option value="TODO">To do</option>
+                <option value="IN_PROGRESS">In progress</option>
+                <option value="DONE">Done</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="task-priority">Priority</label>
+              <select id="task-priority" formControlName="priority">
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+              </select>
+            </div>
+
+            <div class="form-field">
+              <label for="task-due-date">Due date</label>
+              <input id="task-due-date" type="date" formControlName="dueDate" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button" [disabled]="isSaving()">
+              @if (isSaving()) {
+                Saving...
+              } @else {
+                Save task
+              }
+            </button>
+            <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelForm()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    @if (isLoading()) {
+      <p class="state-message">Loading tasks...</p>
+    } @else if (loadError()) {
+      <div class="state-message">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary-button" (click)="loadTasks()">Try again</button>
+      </div>
+    } @else if (tasks().length === 0) {
+      <div class="state-message">
+        @if (projects().length === 0) {
+          <p>Create a project before adding tasks.</p>
+          <a routerLink="/projects">Go to Projects</a>
+        } @else {
+          <p>No tasks match these filters.</p>
+          <button type="button" class="secondary-button" (click)="clearFilters()">Clear filters</button>
+        }
+      </div>
+    } @else {
+      <div class="task-list">
+        @for (task of tasks(); track task.id) {
+          <article class="task-card">
+            <div class="task-details">
+              <h2>{{ task.title }}</h2>
+              <p>{{ projectName(task.projectId) }}</p>
+              @if (task.description) {
+                <p>{{ task.description }}</p>
+              }
+              @if (task.dueDate) {
+                <p>Due {{ task.dueDate | date: 'mediumDate' }}</p>
+              }
+            </div>
+            <div class="task-meta">
+              <span class="status">{{ task.status }}</span>
+              <span class="priority">{{ task.priority }}</span>
+              <div class="task-actions">
+                <button type="button" class="secondary-button" (click)="openEditForm(task)">Edit</button>
+                <button type="button" class="delete-button" (click)="deleteTask(task)">Delete</button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>
