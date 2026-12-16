@@ -1,0 +1,59 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
+
+@Component({
+  selector: 'app-login-page',
+  imports: [ReactiveFormsModule],
+  templateUrl: './login-page.html',
+  styleUrl: './login-page.css',
+})
+export class LoginPage {
+  formMessage = signal('');
+  apiError = signal('');
+  isSubmitting = signal(false);
+
+  constructor(private authService: AuthService) {}
+
+  loginForm = new FormGroup({
+    email: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.email],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(8)],
+    }),
+  });
+
+  onSubmit(): void {
+    this.formMessage.set('');
+    this.apiError.set('');
+
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    const { email, password } = this.loginForm.getRawValue();
+
+    this.authService.login(email, password).subscribe({
+      next: (response) => {
+        this.isSubmitting.set(false);
+        this.formMessage.set(`Welcome, ${response.data.user.name}!`);
+      },
+      error: (error: unknown) => {
+        this.isSubmitting.set(false);
+        if (error instanceof HttpErrorResponse && error.status === 0) {
+          this.apiError.set('Could not connect to the server. Check that the backend is running.');
+        } else if (error instanceof HttpErrorResponse && error.status === 401) {
+          this.apiError.set('Invalid email or password.');
+        } else {
+          this.apiError.set('Sign in failed. Please try again.');
+        }
+      },
+    });
+  }
+}

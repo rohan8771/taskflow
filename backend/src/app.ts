@@ -1,4 +1,6 @@
+import cors from "cors";
 import express from "express";
+import { env } from "./config/env.ts";
 import { prisma } from "./config/prisma.ts";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.ts";
 import authRouter from "./routes/auth-routes.ts";
@@ -9,6 +11,7 @@ import taskRouter from "./routes/task-routes.ts";
 
 const app = express();
 
+app.use(cors({ origin: env.frontendOrigin }));
 app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/dashboard", dashboardRouter);
