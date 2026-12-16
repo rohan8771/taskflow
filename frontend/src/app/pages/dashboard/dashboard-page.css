@@ -11,6 +11,22 @@
   margin: 0 auto 40px;
 }
 
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+nav a {
+  color: #3457d5;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
 .eyebrow {
   margin: 0 0 8px;
   color: #3457d5;

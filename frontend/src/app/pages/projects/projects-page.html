@@ -1,0 +1,93 @@
+<main class="projects-page">
+  <header class="projects-header">
+    <div>
+      <p class="eyebrow">TASKFLOW</p>
+      <h1>Projects</h1>
+    </div>
+    <nav>
+      <a routerLink="/dashboard">Dashboard</a>
+      <button type="button" class="primary-button" (click)="openCreateForm()">New project</button>
+    </nav>
+  </header>
+
+  <section class="projects-content">
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+    @if (successMessage()) {
+      <p class="success-message">{{ successMessage() }}</p>
+    }
+
+    @if (isFormOpen()) {
+      <section class="project-form-card">
+        <h2>{{ editingProject() ? 'Edit project' : 'Create a project' }}</h2>
+        <form [formGroup]="projectForm" (ngSubmit)="saveProject()" novalidate>
+          <div class="form-field">
+            <label for="project-name">Name</label>
+            <input id="project-name" type="text" formControlName="name" maxlength="150" />
+            @if (projectForm.controls.name.touched && projectForm.controls.name.hasError('required')) {
+              <p class="field-error">Project name is required.</p>
+            }
+            @if (projectForm.controls.name.touched && projectForm.controls.name.hasError('pattern')) {
+              <p class="field-error">Project name cannot be blank.</p>
+            }
+            @if (projectForm.controls.name.touched && projectForm.controls.name.hasError('maxlength')) {
+              <p class="field-error">Project name must be at most 150 characters.</p>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="project-description">Description</label>
+            <textarea id="project-description" formControlName="description" rows="3"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button" [disabled]="isSaving()">
+              @if (isSaving()) {
+                Saving...
+              } @else {
+                Save project
+              }
+            </button>
+            <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelForm()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </section>
+    }
+
+    @if (isLoading()) {
+      <p class="state-message">Loading projects...</p>
+    } @else if (loadError()) {
+      <div class="state-message">
+        <p>{{ loadError() }}</p>
+        <button type="button" class="secondary-button" (click)="loadProjects()">Try again</button>
+      </div>
+    } @else if (projects().length === 0) {
+      <div class="state-message">
+        <p>You don't have any projects yet.</p>
+        <button type="button" class="primary-button" (click)="openCreateForm()">Create your first project</button>
+      </div>
+    } @else {
+      <div class="project-list">
+        @for (project of projects(); track project.id) {
+          <article class="project-card">
+            <div class="project-details">
+              <h2>{{ project.name }}</h2>
+              @if (project.description) {
+                <p>{{ project.description }}</p>
+              } @else {
+                <p class="muted">No description</p>
+              }
+            </div>
+            <div class="project-actions">
+              <button type="button" class="secondary-button" (click)="openEditForm(project)">Edit</button>
+              <button type="button" class="delete-button" (click)="deleteProject(project)">Delete</button>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>

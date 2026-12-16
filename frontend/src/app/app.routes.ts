@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 import { DashboardPage } from './pages/dashboard/dashboard-page';
 import { LoginPage } from './pages/login/login-page';
+import { ProjectsPage } from './pages/projects/projects-page';
 import { RegisterPage } from './pages/register/register-page';
 
 export const routes: Routes = [
@@ -9,5 +10,6 @@ export const routes: Routes = [
   { path: 'login', component: LoginPage },
   { path: 'register', component: RegisterPage },
   { path: 'dashboard', component: DashboardPage, canActivate: [authGuard] },
+  { path: 'projects', component: ProjectsPage, canActivate: [authGuard] },
   { path: '**', redirectTo: 'login' },
 ];
