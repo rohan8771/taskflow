@@ -1,0 +1,125 @@
+<main class="reports-page">
+  <header class="reports-header">
+    <div>
+      <p class="eyebrow">TASKFLOW</p>
+      <h1>Reports</h1>
+    </div>
+    <nav>
+      <a routerLink="/dashboard">Dashboard</a>
+      <a routerLink="/projects">Projects</a>
+      <a routerLink="/tasks">Tasks</a>
+    </nav>
+  </header>
+
+  <section class="reports-content">
+    <section class="report-section">
+      <h2>Task summary</h2>
+      @if (taskSummaryError()) {
+        <div class="state-message">
+          <p>{{ taskSummaryError() }}</p>
+          <button type="button" class="secondary-button" (click)="loadTaskSummary()">Try again</button>
+        </div>
+      } @else if (isTaskSummaryLoading()) {
+        <p class="state-message">Loading task summary...</p>
+      } @else if (taskSummary(); as summary) {
+        @if (taskTotal() === 0) {
+          <p class="state-message">There are no tasks to summarize yet.</p>
+        } @else {
+          <h3>Tasks by status</h3>
+          <div class="summary-grid">
+            @for (item of summary.tasksByStatus; track item.status) {
+              <article class="summary-card">
+                <p>{{ statusLabel(item.status) }}</p>
+                <strong>{{ item.count }}</strong>
+              </article>
+            }
+          </div>
+
+          <h3 class="subheading">Tasks by priority</h3>
+          <div class="summary-grid">
+            @for (item of summary.tasksByPriority; track item.priority) {
+              <article class="summary-card">
+                <p>{{ priorityLabel(item.priority) }}</p>
+                <strong>{{ item.count }}</strong>
+              </article>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <section class="report-section">
+      <h2>Overdue tasks</h2>
+      @if (overdueError()) {
+        <div class="state-message">
+          <p>{{ overdueError() }}</p>
+          <button type="button" class="secondary-button" (click)="loadOverdueTasks()">Try again</button>
+        </div>
+      } @else if (isOverdueLoading()) {
+        <p class="state-message">Loading overdue tasks...</p>
+      } @else if (overdueReport(); as report) {
+        @if (report.count === 0) {
+          <p class="state-message">There are no overdue tasks.</p>
+        } @else {
+          <p class="report-description">{{ report.count }} overdue task(s)</p>
+          <div class="overdue-list">
+            @for (task of report.items; track task.id) {
+              <article class="overdue-card">
+                <div>
+                  <h3>{{ task.title }}</h3>
+                  <p>{{ task.projectName }}</p>
+                </div>
+                <div class="overdue-meta">
+                  <span>{{ statusLabel(task.status) }}</span>
+                  <span>{{ priorityLabel(task.priority) }} priority</span>
+                  <span>Due {{ task.dueDate | date: 'mediumDate' }}</span>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      }
+    </section>
+
+    <section class="report-section">
+      <h2>Project summary</h2>
+      @if (projectSummaryError()) {
+        <div class="state-message">
+          <p>{{ projectSummaryError() }}</p>
+          <button type="button" class="secondary-button" (click)="loadProjectSummary()">Try again</button>
+        </div>
+      } @else if (isProjectSummaryLoading()) {
+        <p class="state-message">Loading project summaries...</p>
+      } @else if (projectSummaries().length === 0) {
+        <p class="state-message">There are no projects to summarize yet.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Project</th>
+                <th>Total tasks</th>
+                <th>To do</th>
+                <th>In progress</th>
+                <th>Done</th>
+                <th>Overdue</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (project of projectSummaries(); track project.projectId) {
+                <tr>
+                  <td>{{ project.projectName }}</td>
+                  <td>{{ project.totalTasks }}</td>
+                  <td>{{ project.pendingTasks }}</td>
+                  <td>{{ project.tasksInProgress }}</td>
+                  <td>{{ project.completedTasks }}</td>
+                  <td>{{ project.overdueTasks }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  </section>
+</main>

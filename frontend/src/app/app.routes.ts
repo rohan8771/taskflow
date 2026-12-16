@@ -4,6 +4,7 @@ import { DashboardPage } from './pages/dashboard/dashboard-page';
 import { LoginPage } from './pages/login/login-page';
 import { ProjectsPage } from './pages/projects/projects-page';
 import { RegisterPage } from './pages/register/register-page';
+import { ReportsPage } from './pages/reports/reports-page';
 import { TasksPage } from './pages/tasks/tasks-page';
 
 export const routes: Routes = [
@@ -13,5 +14,6 @@ export const routes: Routes = [
   { path: 'dashboard', component: DashboardPage, canActivate: [authGuard] },
   { path: 'projects', component: ProjectsPage, canActivate: [authGuard] },
   { path: 'tasks', component: TasksPage, canActivate: [authGuard] },
+  { path: 'reports', component: ReportsPage, canActivate: [authGuard] },
   { path: '**', redirectTo: 'login' },
 ];
