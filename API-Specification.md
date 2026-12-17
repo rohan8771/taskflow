@@ -5,6 +5,8 @@ This document describes the current TaskFlow backend API.
 ## General information
 
 - **Local base URL:** `http://localhost:3000/api` (the port is configurable).
+- The Angular frontend connects to port `3000` on the hostname used to open the frontend. The backend's `FRONTEND_ORIGIN` setting accepts a comma-separated list of allowed browser origins, such as `http://localhost:4200,http://192.168.10.143:4200`.
+- This network setup uses unencrypted HTTP and is intended only for trusted local development networks.
 - **Data format:** JSON. Send `Content-Type: application/json` with JSON request bodies.
 - **Authentication:** Protected endpoints require an `Authorization: Bearer <token>` header.
 - A token is returned by login and expires after one hour. Registration does not return a token.
@@ -49,6 +51,7 @@ The `errors` array contains field-level details for validation failures and is o
 | `413` | Request body is too large. |
 | `415` | Unsupported request encoding. |
 | `500` | Internal server error. |
+| `503` | Email service is not configured. |
 
 ## Endpoint overview
 
@@ -60,6 +63,8 @@ Paths are relative to the base URL above.
 | GET | `/health/db` | Check database connectivity | No |
 | POST | `/auth/register` | Register a user | No |
 | POST | `/auth/login` | Log in and obtain a JWT | No |
+| POST | `/auth/forgot-password` | Request a password-reset email | No |
+| POST | `/auth/reset-password` | Set a new password with a reset token | No |
 | GET | `/auth/me` | Get the current user | Yes |
 | GET | `/dashboard` | Get dashboard counts | Yes |
 | POST | `/projects` | Create a project | Yes |
@@ -173,6 +178,31 @@ Response: `200 OK`.
 ```
 
 Returns `401` with message `Invalid email or password` when the credentials are incorrect. Invalid input returns `400`.
+
+### `POST /auth/forgot-password`
+
+Requests a reset link for an email address. The email must follow the same validation rules as registration.
+
+```json
+{ "email": "alex@example.com" }
+```
+
+Returns `200` with `data: {}` and the same message whether or not the account exists. When configured, email is sent only for an existing account. The link expires after 15 minutes; requesting another link invalidates the previous one.
+
+Email requires `SMTP_USER` and `SMTP_PASSWORD` in the backend environment. `RESET_PASSWORD_URL` determines the frontend reset page in the email and defaults to `http://localhost:4200/reset-password`. Use an accessible HTTPS URL for real password resets.
+
+### `POST /auth/reset-password`
+
+Sets a new password using an unexpired, unused reset token. The password follows the same rules as registration.
+
+```json
+{
+  "token": "<64-character reset token>",
+  "password": "new-example-password"
+}
+```
+
+Returns `200` with message `Password reset successful` and `data: {}`. Invalid, expired, or previously used tokens return `400`. A successful reset clears the token. Existing login tokens remain valid until they expire.
 
 ### `GET /auth/me`
 

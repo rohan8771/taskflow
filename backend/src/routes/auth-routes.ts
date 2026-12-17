@@ -1,12 +1,14 @@
 import { Router } from "express";
-import { getCurrentUser, login, register } from "../controllers/auth-controller.ts";
+import { forgotPassword, getCurrentUser, login, register, reset } from "../controllers/auth-controller.ts";
 import { authenticate } from "../middleware/authenticate.ts";
-import { validateLogin, validateRegistration } from "../validators/auth-validator.ts";
+import { validateForgotPassword, validateLogin, validateRegistration, validateResetPassword } from "../validators/auth-validator.ts";
 
 const authRouter = Router();
 
 authRouter.post("/register", validateRegistration, register);
 authRouter.post("/login", validateLogin, login);
+authRouter.post("/forgot-password", validateForgotPassword, forgotPassword);
+authRouter.post("/reset-password", validateResetPassword, reset);
 authRouter.get("/me", authenticate, getCurrentUser);
 
 export default authRouter;

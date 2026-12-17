@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { apiUrl } from '../api-url';
 
 export type Project = {
   id: string;
@@ -36,7 +37,7 @@ type ProjectInput = {
   providedIn: 'root',
 })
 export class ProjectService {
-  private readonly apiUrl = 'http://localhost:3000/api/projects';
+  private readonly apiUrl = `${apiUrl}/projects`;
 
   constructor(private http: HttpClient) {}
 

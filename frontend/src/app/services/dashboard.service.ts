@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { apiUrl } from '../api-url';
 
 export type DashboardSummary = {
   totalProjects: number;
@@ -24,6 +25,6 @@ export class DashboardService {
   constructor(private http: HttpClient) {}
 
   getSummary(): Observable<DashboardResponse> {
-    return this.http.get<DashboardResponse>('http://localhost:3000/api/dashboard');
+    return this.http.get<DashboardResponse>(`${apiUrl}/dashboard`);
   }
 }

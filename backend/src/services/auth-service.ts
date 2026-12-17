@@ -1,10 +1,12 @@
 import bcrypt from "bcrypt";
+import { createHash, randomBytes } from "node:crypto";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.ts";
 import { Prisma } from "../generated/prisma/client.ts";
 import { userRepository } from "../repositories/user-repository.ts";
 import { HttpError } from "../utils/http-error.ts";
 import type { LoginInput, RegisterInput } from "../validators/auth-validator.ts";
+import { ensureEmailConfigured, sendPasswordResetEmail } from "./email-service.ts";
 
 export async function registerUser(input: RegisterInput) {
   const passwordHash = await bcrypt.hash(input.password, 12);
@@ -45,4 +47,44 @@ export async function loginUser(input: LoginInput) {
     token,
     user: { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt }
   };
+}
+
+export async function createPasswordResetToken(userId: string) {
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = hashResetToken(token);
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+
+  await userRepository.saveResetToken(userId, tokenHash, expiresAt);
+  return token;
+}
+
+export async function requestPasswordReset(email: string) {
+  ensureEmailConfigured();
+  const user = await userRepository.findIdByEmail(email);
+
+  if (user) {
+    const token = await createPasswordResetToken(user.id);
+    const resetUrl = new URL(env.resetPasswordUrl);
+    resetUrl.searchParams.set("token", token);
+    await sendPasswordResetEmail(email, resetUrl.toString());
+  }
+}
+
+export async function resetPassword(token: string, password: string) {
+  const tokenHash = hashResetToken(token);
+  const user = await userRepository.findValidResetToken(tokenHash);
+  if (!user) {
+    throw new HttpError(400, "Invalid or expired reset link");
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  const result = await userRepository.resetPassword(tokenHash, passwordHash);
+
+  if (result.count === 0) {
+    throw new HttpError(400, "Invalid or expired reset link");
+  }
+}
+
+function hashResetToken(token: string) {
+  return createHash("sha256").update(token).digest("hex");
 }

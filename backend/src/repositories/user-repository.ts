@@ -28,6 +28,38 @@ export const userRepository = {
     });
   },
 
+  saveResetToken(id: string, resetTokenHash: string, resetTokenExpiresAt: Date) {
+    return prisma.user.update({
+      where: { id },
+      data: { resetTokenHash, resetTokenExpiresAt },
+      select: { id: true }
+    });
+  },
+
+  findValidResetToken(resetTokenHash: string) {
+    return prisma.user.findFirst({
+      where: {
+        resetTokenHash,
+        resetTokenExpiresAt: { gt: new Date() }
+      },
+      select: { id: true }
+    });
+  },
+
+  resetPassword(resetTokenHash: string, passwordHash: string) {
+    return prisma.user.updateMany({
+      where: {
+        resetTokenHash,
+        resetTokenExpiresAt: { gt: new Date() }
+      },
+      data: {
+        passwordHash,
+        resetTokenHash: null,
+        resetTokenExpiresAt: null
+      }
+    });
+  },
+
   findById(id: string) {
     return prisma.user.findUnique({
       where: { id },

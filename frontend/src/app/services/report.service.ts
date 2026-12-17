@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { apiUrl } from '../api-url';
 
 export type ReportTaskStatus = 'TODO' | 'IN_PROGRESS' | 'DONE';
 export type ReportTaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
@@ -55,7 +56,7 @@ type ReportResponse<T> = {
   providedIn: 'root',
 })
 export class ReportService {
-  private readonly apiUrl = 'http://localhost:3000/api/reports';
+  private readonly apiUrl = `${apiUrl}/reports`;
 
   constructor(private http: HttpClient) {}
 

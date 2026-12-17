@@ -10,9 +10,19 @@ const registerSchema = z.strictObject({
 });
 
 const loginSchema = registerSchema.pick({ email: true, password: true });
+const forgotPasswordSchema = registerSchema.pick({ email: true });
+
+const resetPasswordSchema = z.strictObject({
+  token: z.string().regex(/^[0-9a-f]{64}$/, "Invalid reset token"),
+  password: registerSchema.shape.password
+});
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const validateRegistration = validateBody(registerSchema);
 export const validateLogin = validateBody(loginSchema);
+export const validateForgotPassword = validateBody(forgotPasswordSchema);
+export const validateResetPassword = validateBody(resetPasswordSchema);

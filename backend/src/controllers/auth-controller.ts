@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { loginUser, registerUser } from "../services/auth-service.ts";
-import type { LoginInput, RegisterInput } from "../validators/auth-validator.ts";
+import { loginUser, registerUser, requestPasswordReset, resetPassword } from "../services/auth-service.ts";
+import type { ForgotPasswordInput, LoginInput, RegisterInput, ResetPasswordInput } from "../validators/auth-validator.ts";
 
 export const register: RequestHandler<Record<string, string>, unknown, RegisterInput> = async (request, response) => {
   const user = await registerUser(request.body);
@@ -19,6 +19,26 @@ export const login: RequestHandler<Record<string, string>, unknown, LoginInput> 
     success: true,
     message: "Login successful",
     data
+  });
+};
+
+export const reset: RequestHandler<Record<string, string>, unknown, ResetPasswordInput> = async (request, response) => {
+  await resetPassword(request.body.token, request.body.password);
+
+  response.status(200).json({
+    success: true,
+    message: "Password reset successful",
+    data: {}
+  });
+};
+
+export const forgotPassword: RequestHandler<Record<string, string>, unknown, ForgotPasswordInput> = async (request, response) => {
+  await requestPasswordReset(request.body.email);
+
+  response.status(200).json({
+    success: true,
+    message: "If an account exists for this email, a reset link has been sent",
+    data: {}
   });
 };
 

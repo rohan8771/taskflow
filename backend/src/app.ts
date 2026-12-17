@@ -11,7 +11,7 @@ import taskRouter from "./routes/task-routes.ts";
 
 const app = express();
 
-app.use(cors({ origin: env.frontendOrigin }));
+app.use(cors({ origin: env.frontendOrigins }));
 app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/dashboard", dashboardRouter);
