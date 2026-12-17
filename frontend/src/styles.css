@@ -2,15 +2,110 @@
   box-sizing: border-box;
 }
 
+:root {
+  --color-ink: #14213d;
+  --color-muted: #465570;
+  --color-primary: #2648c2;
+  --color-primary-hover: #4b28a8;
+  --color-border: #cbd5e6;
+  --color-surface: #ffffff;
+  --surface-gloss: linear-gradient(155deg, #ffffff 35%, #f0f4ff 100%);
+  --primary-gloss: linear-gradient(160deg, #3154c8, #1d348b);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 90%),
+    0 5px 12px rgb(30 45 80 / 7%), 0 16px 32px rgb(30 45 80 / 6%);
+  --content-width: 900px;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #1f2937;
-  background: #f3f5f9;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: radial-gradient(ellipse at top, #e5ebfa, #eef2f9 65%);
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.18s, background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.brand-link:hover {
+  color: var(--color-primary-hover);
+}
+
+.brand-mark {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #5678ea, #2948b7);
+  box-shadow: 0 6px 14px rgb(49 86 204 / 24%);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: normal;
+  place-items: center;
+}
+
+nav a {
+  border-radius: 4px;
+}
+
+nav a:hover {
+  background: #eae6ff;
+  box-shadow: 0 0 0 5px #eae6ff;
+}
+
+button.secondary-button:enabled:hover,
+button.logout-button:enabled:hover,
+.error-state button:enabled:hover {
+  border-color: #9c8ce4;
+  color: #382289;
+  background: #efedff;
+}
+
+button.delete-button:enabled:hover {
+  color: #8e1c15;
+  background: #ffe0dd;
+  box-shadow: 0 4px 12px rgb(180 35 24 / 14%);
+}
+
+:focus-visible {
+  outline: 3px solid #6f52d9;
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #17233c;
+  background: #dcd7ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a {
+    transition: none;
+  }
 }

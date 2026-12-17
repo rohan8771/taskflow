@@ -1,20 +1,26 @@
 <main class="dashboard-page">
   <header class="dashboard-header">
     <div>
-      <p class="eyebrow">TASKFLOW</p>
+      <a class="brand-link" routerLink="/dashboard"><span class="brand-mark">T</span> TASKFLOW</a>
       <h1>Dashboard</h1>
+      <p class="page-description">A clear view of your work, all in one place.</p>
     </div>
     <nav>
-      <a routerLink="/projects">Projects</a>
-      <a routerLink="/tasks">Tasks</a>
-      <a routerLink="/reports">Reports</a>
-      <a routerLink="/change-password">Change password</a>
-      <button type="button" class="logout-button" (click)="logout()">Log out</button>
+      <div class="nav-group">
+        <a routerLink="/projects">Projects</a>
+        <a routerLink="/tasks">Tasks</a>
+        <a routerLink="/reports">Reports</a>
+      </div>
+      <div class="nav-group">
+        <a class="account-link" routerLink="/change-password">Change password</a>
+        <button type="button" class="logout-button" (click)="logout()">Log out</button>
+      </div>
     </nav>
   </header>
 
   <section class="dashboard-content">
     <h2>Overview</h2>
+    <p class="section-description">Your projects and tasks at a glance.</p>
 
     @if (isLoading()) {
       <p class="message">Loading dashboard...</p>

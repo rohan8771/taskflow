@@ -1,11 +1,11 @@
 .tasks-page {
   min-height: 100vh;
-  padding: 32px;
+  padding: 32px 28px 56px;
 }
 
 .tasks-header,
 .tasks-content {
-  max-width: 1100px;
+  max-width: var(--content-width);
   margin: 0 auto;
 }
 
@@ -14,14 +14,12 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 32px;
-}
-
-.eyebrow {
-  margin: 0 0 8px;
-  color: #3457d5;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  gap: 24px;
+  padding: 34px 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--surface-gloss);
+  box-shadow: var(--shadow-card);
 }
 
 h1,
@@ -32,14 +30,21 @@ p {
 
 h1 {
   margin-bottom: 0;
-  color: #172033;
-  font-size: 30px;
+  color: var(--color-ink);
+  font-size: 34px;
+  letter-spacing: -0.035em;
 }
 
 h2 {
   margin-bottom: 12px;
-  color: #172033;
-  font-size: 18px;
+  color: var(--color-ink);
+  font-size: 20px;
+}
+
+.page-description {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 16px;
 }
 
 nav,
@@ -50,15 +55,26 @@ nav,
   gap: 12px;
 }
 
+nav {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 nav a,
 .state-message a {
-  color: #3457d5;
+  color: var(--color-primary);
   font-weight: 600;
+  font-size: 16px;
   text-decoration: none;
+}
+
+nav a {
+  color: #34435d;
 }
 
 nav a:hover,
 .state-message a:hover {
+  color: var(--color-primary);
   text-decoration: underline;
 }
 
@@ -66,10 +82,11 @@ nav a:hover,
 .task-form-card,
 .task-card,
 .state-message {
-  padding: 22px;
-  border: 1px solid #e4e8f0;
-  border-radius: 12px;
-  background: #ffffff;
+  padding: 32px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--surface-gloss);
+  box-shadow: var(--shadow-card);
 }
 
 .filters-card,
@@ -87,8 +104,8 @@ nav a:hover,
 label {
   display: block;
   margin-bottom: 7px;
-  color: #344054;
-  font-size: 14px;
+  color: #34435d;
+  font-size: 16px;
   font-weight: 600;
 }
 
@@ -107,10 +124,17 @@ textarea,
 select {
   width: 100%;
   padding: 10px 11px;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  background: #ffffff;
+  border: 1px solid #aebbd0;
+  border-radius: 10px;
+  color: var(--color-ink);
+  background: #fbfcff;
   font: inherit;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--color-primary);
 }
 
 textarea {
@@ -120,7 +144,7 @@ textarea {
 button {
   padding: 10px 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   font: inherit;
   font-weight: 600;
@@ -133,16 +157,18 @@ button:disabled {
 
 .primary-button {
   color: #ffffff;
-  background: #3457d5;
+  background: var(--primary-gloss);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 4px 10px rgb(38 72 194 / 20%);
 }
 
-.primary-button:hover {
-  background: #2947b4;
+.primary-button:enabled:hover {
+  background: var(--color-primary-hover);
+  box-shadow: 0 6px 16px rgb(75 40 168 / 25%);
 }
 
 .secondary-button {
-  border: 1px solid #d0d5dd;
-  color: #344054;
+  border: 1px solid #d5ddea;
+  color: #34435d;
   background: #ffffff;
 }
 
@@ -158,7 +184,7 @@ button:disabled {
 
 .field-error {
   margin: 6px 0 0;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .error-message,
@@ -171,7 +197,7 @@ button:disabled {
 }
 
 .state-message {
-  color: #667085;
+  color: var(--color-muted);
 }
 
 .state-message p {
@@ -192,12 +218,17 @@ button:disabled {
 
 .task-details p {
   margin-bottom: 6px;
-  color: #667085;
+  color: var(--color-muted);
   line-height: 1.5;
 }
 
 .task-details h2 {
   margin-bottom: 8px;
+}
+
+.task-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .task-meta {
@@ -209,8 +240,12 @@ button:disabled {
 
 .status,
 .priority {
-  color: #475467;
-  font-size: 13px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  color: #40547e;
+  background: #f0f3fb;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 @media (max-width: 850px) {
@@ -219,7 +254,7 @@ button:disabled {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .tasks-page {
     padding: 22px;
   }
@@ -232,6 +267,7 @@ button:disabled {
 
   .tasks-header nav {
     flex-wrap: wrap;
+    justify-content: flex-start;
   }
 
   .filters-card form,
