@@ -28,6 +28,20 @@ export const userRepository = {
     });
   },
 
+  findPasswordById(id: string) {
+    return prisma.user.findUnique({
+      where: { id },
+      select: { passwordHash: true }
+    });
+  },
+
+  changePassword(id: string, currentPasswordHash: string, passwordHash: string) {
+    return prisma.user.updateMany({
+      where: { id, passwordHash: currentPasswordHash },
+      data: { passwordHash, resetTokenHash: null, resetTokenExpiresAt: null }
+    });
+  },
+
   saveResetToken(id: string, resetTokenHash: string, resetTokenExpiresAt: Date) {
     return prisma.user.update({
       where: { id },

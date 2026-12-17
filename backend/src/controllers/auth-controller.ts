@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
-import { loginUser, registerUser, requestPasswordReset, resetPassword } from "../services/auth-service.ts";
-import type { ForgotPasswordInput, LoginInput, RegisterInput, ResetPasswordInput } from "../validators/auth-validator.ts";
+import { changePassword, loginUser, registerUser, requestPasswordReset, resetPassword } from "../services/auth-service.ts";
+import type { ChangePasswordInput, ForgotPasswordInput, LoginInput, RegisterInput, ResetPasswordInput } from "../validators/auth-validator.ts";
 
 export const register: RequestHandler<Record<string, string>, unknown, RegisterInput> = async (request, response) => {
   const user = await registerUser(request.body);
@@ -38,6 +38,19 @@ export const forgotPassword: RequestHandler<Record<string, string>, unknown, For
   response.status(200).json({
     success: true,
     message: "If an account exists for this email, a reset link has been sent",
+    data: {}
+  });
+};
+
+export const change: RequestHandler<Record<string, string>, unknown, ChangePasswordInput> = async (request, response) => {
+  if (!request.user) {
+    throw new Error("Authenticated user is missing");
+  }
+
+  await changePassword(request.user.id, request.body.currentPassword, request.body.newPassword);
+  response.status(200).json({
+    success: true,
+    message: "Password changed successfully",
     data: {}
   });
 };

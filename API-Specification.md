@@ -47,7 +47,7 @@ The `errors` array contains field-level details for validation failures and is o
 | `400` | Invalid request body, query, ID, or JSON. |
 | `401` | Invalid credentials, or missing, invalid, or expired token. |
 | `404` | Route or requested resource not found. |
-| `409` | Email is already registered. |
+| `409` | Email is already registered, or the password changed during a request. |
 | `413` | Request body is too large. |
 | `415` | Unsupported request encoding. |
 | `500` | Internal server error. |
@@ -65,6 +65,7 @@ Paths are relative to the base URL above.
 | POST | `/auth/login` | Log in and obtain a JWT | No |
 | POST | `/auth/forgot-password` | Request a password-reset email | No |
 | POST | `/auth/reset-password` | Set a new password with a reset token | No |
+| POST | `/auth/change-password` | Change the current user's password | Yes |
 | GET | `/auth/me` | Get the current user | Yes |
 | GET | `/dashboard` | Get dashboard counts | Yes |
 | POST | `/projects` | Create a project | Yes |
@@ -203,6 +204,19 @@ Sets a new password using an unexpired, unused reset token. The password follows
 ```
 
 Returns `200` with message `Password reset successful` and `data: {}`. Invalid, expired, or previously used tokens return `400`. A successful reset clears the token. Existing login tokens remain valid until they expire.
+
+### `POST /auth/change-password`
+
+Requires a bearer token. Both passwords follow the same validation rules as registration.
+
+```json
+{
+  "currentPassword": "current-example-password",
+  "newPassword": "new-example-password"
+}
+```
+
+Returns `200` with message `Password changed successfully` and `data: {}`. An incorrect current password returns `400`. A password changed by another request in the meantime returns `409`. A successful change invalidates any outstanding password-reset link. Existing login tokens remain valid until they expire.
 
 ### `GET /auth/me`
 

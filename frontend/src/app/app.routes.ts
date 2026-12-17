@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
+import { ChangePasswordPage } from './pages/change-password/change-password-page';
 import { DashboardPage } from './pages/dashboard/dashboard-page';
 import { ForgotPasswordPage } from './pages/forgot-password/forgot-password-page';
 import { LoginPage } from './pages/login/login-page';
@@ -16,6 +17,7 @@ export const routes: Routes = [
   { path: 'reset-password', component: ResetPasswordPage },
   { path: 'register', component: RegisterPage },
   { path: 'dashboard', component: DashboardPage, canActivate: [authGuard] },
+  { path: 'change-password', component: ChangePasswordPage, canActivate: [authGuard] },
   { path: 'projects', component: ProjectsPage, canActivate: [authGuard] },
   { path: 'tasks', component: TasksPage, canActivate: [authGuard] },
   { path: 'reports', component: ReportsPage, canActivate: [authGuard] },

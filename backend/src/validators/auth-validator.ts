@@ -17,12 +17,19 @@ const resetPasswordSchema = z.strictObject({
   password: registerSchema.shape.password
 });
 
+const changePasswordSchema = z.strictObject({
+  currentPassword: registerSchema.shape.password,
+  newPassword: registerSchema.shape.password
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
 export const validateRegistration = validateBody(registerSchema);
 export const validateLogin = validateBody(loginSchema);
 export const validateForgotPassword = validateBody(forgotPasswordSchema);
 export const validateResetPassword = validateBody(resetPasswordSchema);
+export const validateChangePassword = validateBody(changePasswordSchema);

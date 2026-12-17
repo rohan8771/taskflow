@@ -49,6 +49,23 @@ export async function loginUser(input: LoginInput) {
   };
 }
 
+export async function changePassword(userId: string, currentPassword: string, newPassword: string) {
+  const user = await userRepository.findPasswordById(userId);
+  if (!user) {
+    throw new HttpError(401, "Authentication required");
+  }
+
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    throw new HttpError(400, "Current password is incorrect");
+  }
+
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  const result = await userRepository.changePassword(userId, user.passwordHash, passwordHash);
+  if (result.count === 0) {
+    throw new HttpError(409, "Password changed elsewhere. Please try again");
+  }
+}
+
 export async function createPasswordResetToken(userId: string) {
   const token = randomBytes(32).toString("hex");
   const tokenHash = hashResetToken(token);
