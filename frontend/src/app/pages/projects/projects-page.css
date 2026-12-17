@@ -186,6 +186,7 @@ button:disabled {
 }
 
 .project-card {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -193,8 +194,27 @@ button:disabled {
 }
 
 .project-details {
+  flex: 1;
   min-width: 0;
+  color: inherit;
   overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.project-details::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.project-details:hover h2 {
+  color: var(--color-primary);
+}
+
+.project-actions {
+  position: relative;
+  z-index: 1;
 }
 
 .project-details p {

@@ -80,6 +80,10 @@ export class TaskService {
     return this.http.get<TaskListResponse>(this.apiUrl, { params });
   }
 
+  getTask(id: string): Observable<TaskResponse> {
+    return this.http.get<TaskResponse>(`${this.apiUrl}/${id}`);
+  }
+
   createTask(input: CreateTaskInput): Observable<TaskResponse> {
     return this.http.post<TaskResponse>(this.apiUrl, input);
   }

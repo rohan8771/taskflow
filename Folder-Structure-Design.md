@@ -38,6 +38,7 @@ taskflow/
 |   |   |   |   |-- projects/   # Project management page
 |   |   |   |   |-- register/   # Registration page
 |   |   |   |   |-- reports/    # Reports page
+|   |   |   |   |-- task-details/ # Task details page
 |   |   |   |   `-- tasks/      # Task management page
 |   |   |   |-- services/       # API communication and authentication
 |   |   |   |-- app.config.ts   # Angular application providers

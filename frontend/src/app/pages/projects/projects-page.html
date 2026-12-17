@@ -75,14 +75,14 @@
       <div class="project-list">
         @for (project of projects(); track project.id) {
           <article class="project-card">
-            <div class="project-details">
+            <a class="project-details" routerLink="/tasks" [queryParams]="{ projectId: project.id }">
               <h2>{{ project.name }}</h2>
               @if (project.description) {
                 <p>{{ project.description }}</p>
               } @else {
                 <p class="muted">No description</p>
               }
-            </div>
+            </a>
             <div class="project-actions">
               <button type="button" class="secondary-button" (click)="openEditForm(project)">Edit</button>
               <button type="button" class="delete-button" (click)="deleteProject(project)">Delete</button>

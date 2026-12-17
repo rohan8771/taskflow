@@ -1,0 +1,62 @@
+<main class="details-page">
+  <header class="details-header">
+    <div>
+      <a class="brand-link" routerLink="/dashboard"><span class="brand-mark">T</span> TASKFLOW</a>
+      <h1>Task details</h1>
+      <p class="page-description">A closer look at your task.</p>
+    </div>
+    <nav>
+      <a routerLink="/tasks" queryParamsHandling="preserve">Back to tasks</a>
+      <a routerLink="/projects">Projects</a>
+    </nav>
+  </header>
+
+  <section class="details-content">
+    @if (isLoading()) {
+      <p class="state-message">Loading task details...</p>
+    } @else if (errorMessage()) {
+      <div class="state-message">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="loadTask()">Try again</button>
+      </div>
+    } @else if (task(); as task) {
+      <article class="details-card">
+        <h2>{{ task.title }}</h2>
+        <dl>
+          <div>
+            <dt>Project</dt>
+            <dd>
+              @if (project(); as project) {
+                <a routerLink="/tasks" [queryParams]="{ projectId: project.id }">{{ project.name }}</a>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Description</dt>
+            <dd class="description">{{ task.description || 'No description' }}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{{ task.status === 'TODO' ? 'To do' : task.status === 'IN_PROGRESS' ? 'In progress' : 'Done' }}</dd>
+          </div>
+          <div>
+            <dt>Priority</dt>
+            <dd>{{ task.priority }}</dd>
+          </div>
+          <div>
+            <dt>Due date</dt>
+            <dd>{{ task.dueDate ? (task.dueDate | date: 'mediumDate') : 'No due date' }}</dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd>{{ task.createdAt | date: 'medium' }}</dd>
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd>{{ task.updatedAt | date: 'medium' }}</dd>
+          </div>
+        </dl>
+      </article>
+    }
+  </section>
+</main>
