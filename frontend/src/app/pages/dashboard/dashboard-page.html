@@ -31,30 +31,30 @@
       </div>
     } @else if (summary(); as data) {
       <div class="summary-grid">
-        <article class="summary-card">
+        <a class="summary-card" routerLink="/projects">
           <p>Total projects</p>
           <strong>{{ data.totalProjects }}</strong>
-        </article>
-        <article class="summary-card">
+        </a>
+        <a class="summary-card" routerLink="/tasks">
           <p>Total tasks</p>
           <strong>{{ data.totalTasks }}</strong>
-        </article>
-        <article class="summary-card">
+        </a>
+        <a class="summary-card" routerLink="/tasks" [queryParams]="{ status: 'TODO' }">
           <p>Pending</p>
           <strong>{{ data.pendingTasks }}</strong>
-        </article>
-        <article class="summary-card">
+        </a>
+        <a class="summary-card" routerLink="/tasks" [queryParams]="{ status: 'IN_PROGRESS' }">
           <p>In progress</p>
           <strong>{{ data.tasksInProgress }}</strong>
-        </article>
-        <article class="summary-card">
+        </a>
+        <a class="summary-card" routerLink="/tasks" [queryParams]="{ status: 'DONE' }">
           <p>Completed</p>
           <strong>{{ data.completedTasks }}</strong>
-        </article>
-        <article class="summary-card overdue-card">
+        </a>
+        <a class="summary-card overdue-card" routerLink="/tasks" [queryParams]="{ overdue: 'true' }">
           <p>Overdue</p>
           <strong>{{ data.overdueTasks }}</strong>
-        </article>
+        </a>
       </div>
     }
   </section>

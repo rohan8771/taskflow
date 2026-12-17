@@ -155,7 +155,11 @@
     } @else if (loadError()) {
       <div class="state-message">
         <p>{{ loadError() }}</p>
-        <button type="button" class="secondary-button" (click)="loadTasks()">Try again</button>
+        @if (invalidFilters()) {
+          <button type="button" class="secondary-button" (click)="clearFilters()">Clear filters</button>
+        } @else {
+          <button type="button" class="secondary-button" (click)="loadTasks()">Try again</button>
+        }
       </div>
     } @else if (tasks().length === 0) {
       <div class="state-message">

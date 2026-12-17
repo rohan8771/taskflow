@@ -94,12 +94,47 @@ h2 {
 }
 
 .summary-card {
+  display: block;
   min-height: 170px;
   padding: 32px 24px;
   border: 1px solid var(--color-border);
   border-radius: 16px;
   background: var(--surface-gloss);
   box-shadow: var(--shadow-card);
+  text-decoration: none;
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+.summary-card:hover {
+  border-color: #9daeea;
+  background: linear-gradient(155deg, #ffffff, #e1e9ff);
+  box-shadow: 0 12px 26px rgb(49 86 204 / 20%);
+  transform: translateY(-4px);
+}
+
+.summary-card:nth-child(2):hover {
+  border-color: #a996df;
+  background: linear-gradient(155deg, #ffffff, #ede5ff);
+}
+
+.summary-card:nth-child(3):hover {
+  border-color: #e0b779;
+  background: linear-gradient(155deg, #ffffff, #fff0d6);
+}
+
+.summary-card:nth-child(4):hover {
+  border-color: #81b9d1;
+  background: linear-gradient(155deg, #ffffff, #dcf3fa);
+}
+
+.summary-card:nth-child(5):hover {
+  border-color: #86c3a3;
+  background: linear-gradient(155deg, #ffffff, #dff6e9);
+}
+
+.summary-card.overdue-card:hover {
+  border-color: #df9c94;
+  background: linear-gradient(155deg, #ffffff, #ffe5e1);
 }
 
 .summary-card p {
@@ -157,6 +192,16 @@ h2 {
 
 .error-state p {
   margin-bottom: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summary-card {
+    transition: none;
+  }
+
+  .summary-card:hover {
+    transform: none;
+  }
 }
 
 @media (max-width: 800px) {

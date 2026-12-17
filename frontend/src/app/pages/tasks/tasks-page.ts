@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 import { Task, TaskFilters, TaskPriority, TaskService, TaskStatus } from '../../services/task.service';
@@ -20,9 +22,11 @@ export class TasksPage implements OnInit {
   isLoading = signal(true);
   isSaving = signal(false);
   isFormOpen = signal(false);
+  invalidFilters = signal(false);
   loadError = signal('');
   errorMessage = signal('');
   successMessage = signal('');
+  private tasksRequest?: Subscription;
 
   filtersForm = new FormGroup({
     status: new FormControl<TaskStatus | ''>('', { nonNullable: true }),
@@ -51,11 +55,38 @@ export class TasksPage implements OnInit {
     private projectService: ProjectService,
     private authService: AuthService,
     private router: Router,
+    private route: ActivatedRoute,
+    private destroyRef: DestroyRef,
   ) {}
 
   ngOnInit(): void {
     this.loadProjects();
-    this.loadTasks();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const status = params.get('status') ?? '';
+      const priority = params.get('priority') ?? '';
+      const overdue = params.get('overdue') ?? '';
+
+      if (
+        (status !== '' && status !== 'TODO' && status !== 'IN_PROGRESS' && status !== 'DONE') ||
+        (priority !== '' && priority !== 'LOW' && priority !== 'MEDIUM' && priority !== 'HIGH') ||
+        (overdue !== '' && overdue !== 'true' && overdue !== 'false')
+      ) {
+        this.tasksRequest?.unsubscribe();
+        this.isLoading.set(false);
+        this.invalidFilters.set(true);
+        this.loadError.set('Invalid task filters. Clear the filters and try again.');
+        return;
+      }
+
+      this.invalidFilters.set(false);
+      this.filtersForm.setValue({
+        status,
+        priority,
+        projectId: params.get('projectId') ?? '',
+        overdue,
+      });
+      this.loadTasks();
+    });
   }
 
   loadProjects(): void {
@@ -66,6 +97,7 @@ export class TasksPage implements OnInit {
   }
 
   loadTasks(): void {
+    this.tasksRequest?.unsubscribe();
     this.isLoading.set(true);
     this.loadError.set('');
 
@@ -85,30 +117,53 @@ export class TasksPage implements OnInit {
       filters.overdue = filterValues.overdue === 'true';
     }
 
-    this.taskService.getTasks(filters).subscribe({
-      next: (response) => {
-        this.tasks.set(response.data.tasks);
-        this.isLoading.set(false);
-      },
-      error: (error: unknown) => {
-        this.isLoading.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          this.handleApiError(error, 'Could not load tasks.');
-          return;
-        }
+    this.tasksRequest = this.taskService
+      .getTasks(filters)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response) => {
+          this.tasks.set(response.data.tasks);
+          this.isLoading.set(false);
+        },
+        error: (error: unknown) => {
+          this.isLoading.set(false);
+          if (error instanceof HttpErrorResponse && error.status === 401) {
+            this.handleApiError(error, 'Could not load tasks.');
+            return;
+          }
 
-        this.loadError.set('Could not load tasks. Please try again.');
+          this.loadError.set('Could not load tasks. Please try again.');
+        },
+      });
+  }
+
+  applyFilters(): void {
+    const filters = this.filtersForm.getRawValue();
+    const params = this.route.snapshot.queryParamMap;
+    if (
+      filters.status === (params.get('status') ?? '') &&
+      filters.priority === (params.get('priority') ?? '') &&
+      filters.projectId === (params.get('projectId') ?? '') &&
+      filters.overdue === (params.get('overdue') ?? '')
+    ) {
+      this.loadTasks();
+      return;
+    }
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        status: filters.status || null,
+        priority: filters.priority || null,
+        projectId: filters.projectId || null,
+        overdue: filters.overdue || null,
       },
     });
   }
 
-  applyFilters(): void {
-    this.loadTasks();
-  }
-
   clearFilters(): void {
     this.filtersForm.reset({ status: '', priority: '', projectId: '', overdue: '' });
-    this.loadTasks();
+    this.applyFilters();
   }
 
   openCreateForm(): void {
