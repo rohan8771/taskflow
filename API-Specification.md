@@ -4,9 +4,6 @@ This document describes the current TaskFlow backend API.
 
 ## General information
 
-- **Local base URL:** `http://localhost:3000/api` (the port is configurable).
-- The Angular frontend connects to port `3000` on the hostname used to open the frontend. The backend's `FRONTEND_ORIGIN` setting accepts a comma-separated list of allowed browser origins, such as `http://localhost:4200,http://192.168.10.143:4200`.
-- This network setup uses unencrypted HTTP and is intended only for trusted local development networks.
 - **Data format:** JSON. Send `Content-Type: application/json` with JSON request bodies.
 - **Authentication:** Protected endpoints require an `Authorization: Bearer <token>` header.
 - A token is returned by login and expires after one hour. Registration does not return a token.

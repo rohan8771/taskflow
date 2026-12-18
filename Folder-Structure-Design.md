@@ -33,11 +33,14 @@ taskflow/
 |   |   |   |-- guards/         # Protect routes based on authentication state
 |   |   |   |-- interceptors/   # Attach the stored token to HTTP requests
 |   |   |   |-- pages/
+|   |   |   |   |-- change-password/ # Change password page
 |   |   |   |   |-- dashboard/  # Dashboard page
+|   |   |   |   |-- forgot-password/ # Request a password reset
 |   |   |   |   |-- login/      # Login page
 |   |   |   |   |-- projects/   # Project management page
 |   |   |   |   |-- register/   # Registration page
 |   |   |   |   |-- reports/    # Reports page
+|   |   |   |   |-- reset-password/ # Reset password page
 |   |   |   |   |-- task-details/ # Task details page
 |   |   |   |   `-- tasks/      # Task management page
 |   |   |   |-- services/       # API communication and authentication
