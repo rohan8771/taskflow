@@ -13,7 +13,8 @@
     "experimentalDecorators": true,
     "importHelpers": true,
     "target": "ES2022",
-    "module": "preserve"
+    "module": "preserve",
+    "types": ["node"]
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -22,6 +23,7 @@
     "strictTemplates": true
   },
   "files": [],
+  "include": ["capacitor.config.ts"],
   "references": [
     {
       "path": "./tsconfig.app.json"
