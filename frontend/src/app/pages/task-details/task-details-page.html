@@ -1,3 +1,4 @@
+<ion-content>
 <main class="details-page">
   <header class="details-header">
     <div>
@@ -6,8 +7,8 @@
       <p class="page-description">A closer look at your task.</p>
     </div>
     <nav>
-      <a routerLink="/tasks" queryParamsHandling="preserve">Back to tasks</a>
-      <a routerLink="/projects">Projects</a>
+      <ion-button fill="clear" routerLink="/tasks" queryParamsHandling="preserve">Back to tasks</ion-button>
+      <ion-button fill="clear" routerLink="/projects">Projects</ion-button>
     </nav>
   </header>
 
@@ -17,7 +18,7 @@
     } @else if (errorMessage()) {
       <div class="state-message">
         <p>{{ errorMessage() }}</p>
-        <button type="button" (click)="loadTask()">Try again</button>
+        <ion-button fill="outline" class="secondary-button" type="button" (click)="loadTask()">Try again</ion-button>
       </div>
     } @else if (task(); as task) {
       <article class="details-card">
@@ -60,3 +61,4 @@
     }
   </section>
 </main>
+</ion-content>

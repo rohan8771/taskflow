@@ -55,15 +55,17 @@ nav {
   gap: 16px;
 }
 
-nav a,
+nav ion-button,
 dd a {
+  --color: var(--color-primary);
   color: var(--color-primary);
   font-weight: 600;
   text-decoration: none;
 }
 
-nav a:hover,
+nav ion-button:hover,
 dd a:hover {
+  --color: var(--color-primary-hover);
   color: var(--color-primary-hover);
   text-decoration: underline;
 }
@@ -91,22 +93,6 @@ dd {
 
 .state-message {
   color: var(--color-muted);
-}
-
-.state-message button {
-  padding: 10px 14px;
-  border: 1px solid #d5ddea;
-  border-radius: 10px;
-  color: #34435d;
-  background: #ffffff;
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.state-message button:hover {
-  border-color: #9c8ce4;
-  color: #382289;
-  background: #efedff;
 }
 
 @media (max-width: 700px) {

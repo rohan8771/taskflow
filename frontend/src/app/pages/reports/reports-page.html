@@ -1,3 +1,4 @@
+<ion-content>
 <main class="reports-page">
   <header class="reports-header">
     <div>
@@ -6,9 +7,9 @@
       <p class="page-description">Understand progress across your projects.</p>
     </div>
     <nav>
-      <a routerLink="/dashboard">Dashboard</a>
-      <a routerLink="/projects">Projects</a>
-      <a routerLink="/tasks">Tasks</a>
+      <ion-button fill="clear" routerLink="/dashboard">Dashboard</ion-button>
+      <ion-button fill="clear" routerLink="/projects">Projects</ion-button>
+      <ion-button fill="clear" routerLink="/tasks">Tasks</ion-button>
     </nav>
   </header>
 
@@ -18,7 +19,7 @@
       @if (taskSummaryError()) {
         <div class="state-message">
           <p>{{ taskSummaryError() }}</p>
-          <button type="button" class="secondary-button" (click)="loadTaskSummary()">Try again</button>
+          <ion-button fill="outline" type="button" class="secondary-button" (click)="loadTaskSummary()">Try again</ion-button>
         </div>
       } @else if (isTaskSummaryLoading()) {
         <p class="state-message">Loading task summary...</p>
@@ -54,7 +55,7 @@
       @if (overdueError()) {
         <div class="state-message">
           <p>{{ overdueError() }}</p>
-          <button type="button" class="secondary-button" (click)="loadOverdueTasks()">Try again</button>
+          <ion-button fill="outline" type="button" class="secondary-button" (click)="loadOverdueTasks()">Try again</ion-button>
         </div>
       } @else if (isOverdueLoading()) {
         <p class="state-message">Loading overdue tasks...</p>
@@ -87,7 +88,7 @@
       @if (projectSummaryError()) {
         <div class="state-message">
           <p>{{ projectSummaryError() }}</p>
-          <button type="button" class="secondary-button" (click)="loadProjectSummary()">Try again</button>
+          <ion-button fill="outline" type="button" class="secondary-button" (click)="loadProjectSummary()">Try again</ion-button>
         </div>
       } @else if (isProjectSummaryLoading()) {
         <p class="state-message">Loading project summaries...</p>
@@ -124,3 +125,4 @@
     </section>
   </section>
 </main>
+</ion-content>

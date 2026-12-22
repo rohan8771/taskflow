@@ -5,13 +5,30 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonSelect } from '@ionic/angular/ion-select';
+import { IonSelectOption } from '@ionic/angular/ion-select-option';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 import { Task, TaskFilters, TaskPriority, TaskService, TaskStatus } from '../../services/task.service';
 
 @Component({
   selector: 'app-tasks-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [
+    DatePipe,
+    IonButton,
+    IonContent,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonTextarea,
+    ReactiveFormsModule,
+    RouterLink,
+  ],
   templateUrl: './tasks-page.html',
   styleUrl: './tasks-page.css',
 })
@@ -57,6 +74,7 @@ export class TasksPage implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private destroyRef: DestroyRef,
+    private alertController: AlertController,
   ) {}
 
   ngOnInit(): void {
@@ -251,8 +269,19 @@ export class TasksPage implements OnInit {
     });
   }
 
-  deleteTask(task: Task): void {
-    if (!window.confirm(`Delete "${task.title}"?`)) {
+  async deleteTask(task: Task): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Delete task?',
+      message: `Delete "${task.title}"?`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Delete', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') {
       return;
     }
 

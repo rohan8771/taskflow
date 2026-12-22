@@ -4,13 +4,15 @@ import { Component, DestroyRef, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, Subscription, switchMap } from 'rxjs';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 import { Task, TaskService } from '../../services/task.service';
 
 @Component({
   selector: 'app-task-details-page',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, IonButton, IonContent, RouterLink],
   templateUrl: './task-details-page.html',
   styleUrl: './task-details-page.css',
 })

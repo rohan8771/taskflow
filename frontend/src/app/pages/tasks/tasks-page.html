@@ -1,3 +1,4 @@
+<ion-content>
 <main class="tasks-page">
   <header class="tasks-header">
     <div>
@@ -6,16 +7,16 @@
       <p class="page-description">Keep track of what needs your attention.</p>
     </div>
     <nav>
-      <a routerLink="/dashboard">Dashboard</a>
-      <a routerLink="/projects">Projects</a>
-      <button
+      <ion-button fill="clear" routerLink="/dashboard">Dashboard</ion-button>
+      <ion-button fill="clear" routerLink="/projects">Projects</ion-button>
+      <ion-button
         type="button"
         class="primary-button"
         [disabled]="projects().length === 0"
         (click)="openCreateForm()"
       >
         New task
-      </button>
+      </ion-button>
     </nav>
   </header>
 
@@ -30,46 +31,34 @@
     <section class="filters-card">
       <h2>Filter tasks</h2>
       <form [formGroup]="filtersForm">
-        <label>
-          Status
-          <select formControlName="status" (change)="applyFilters()">
-            <option value="">All statuses</option>
-            <option value="TODO">To do</option>
-            <option value="IN_PROGRESS">In progress</option>
-            <option value="DONE">Done</option>
-          </select>
-        </label>
+        <ion-select label="Status" label-placement="stacked" fill="outline" formControlName="status" (ionChange)="applyFilters()">
+          <ion-select-option value="">All statuses</ion-select-option>
+          <ion-select-option value="TODO">To do</ion-select-option>
+          <ion-select-option value="IN_PROGRESS">In progress</ion-select-option>
+          <ion-select-option value="DONE">Done</ion-select-option>
+        </ion-select>
 
-        <label>
-          Priority
-          <select formControlName="priority" (change)="applyFilters()">
-            <option value="">All priorities</option>
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-          </select>
-        </label>
+        <ion-select label="Priority" label-placement="stacked" fill="outline" formControlName="priority" (ionChange)="applyFilters()">
+          <ion-select-option value="">All priorities</ion-select-option>
+          <ion-select-option value="LOW">Low</ion-select-option>
+          <ion-select-option value="MEDIUM">Medium</ion-select-option>
+          <ion-select-option value="HIGH">High</ion-select-option>
+        </ion-select>
 
-        <label>
-          Project
-          <select formControlName="projectId" (change)="applyFilters()">
-            <option value="">All projects</option>
+        <ion-select label="Project" label-placement="stacked" fill="outline" formControlName="projectId" (ionChange)="applyFilters()">
+          <ion-select-option value="">All projects</ion-select-option>
             @for (project of projects(); track project.id) {
-              <option [value]="project.id">{{ project.name }}</option>
+              <ion-select-option [value]="project.id">{{ project.name }}</ion-select-option>
             }
-          </select>
-        </label>
+        </ion-select>
 
-        <label>
-          Due date
-          <select formControlName="overdue" (change)="applyFilters()">
-            <option value="">Any due date</option>
-            <option value="true">Overdue</option>
-            <option value="false">Not overdue</option>
-          </select>
-        </label>
+        <ion-select label="Due date" label-placement="stacked" fill="outline" formControlName="overdue" (ionChange)="applyFilters()">
+          <ion-select-option value="">Any due date</ion-select-option>
+          <ion-select-option value="true">Overdue</ion-select-option>
+          <ion-select-option value="false">Not overdue</ion-select-option>
+        </ion-select>
 
-        <button type="button" class="secondary-button" (click)="clearFilters()">Clear filters</button>
+        <ion-button fill="outline" type="button" class="secondary-button" (click)="clearFilters()">Clear filters</ion-button>
       </form>
     </section>
 
@@ -78,21 +67,19 @@
         <h2>{{ editingTask() ? 'Edit task' : 'Create a task' }}</h2>
         <form [formGroup]="taskForm" (ngSubmit)="saveTask()" novalidate>
           <div class="form-field">
-            <label for="task-project">Project</label>
-            <select id="task-project" formControlName="projectId">
-              <option value="">Choose a project</option>
+            <ion-select label="Project" label-placement="stacked" fill="outline" formControlName="projectId">
+              <ion-select-option value="">Choose a project</ion-select-option>
               @for (project of projects(); track project.id) {
-                <option [value]="project.id">{{ project.name }}</option>
+                <ion-select-option [value]="project.id">{{ project.name }}</ion-select-option>
               }
-            </select>
+            </ion-select>
             @if (taskForm.controls.projectId.touched && taskForm.controls.projectId.hasError('required')) {
               <p class="field-error">Choose a project.</p>
             }
           </div>
 
           <div class="form-field">
-            <label for="task-title">Title</label>
-            <input id="task-title" type="text" formControlName="title" maxlength="255" />
+            <ion-input label="Title" label-placement="stacked" fill="outline" type="text" formControlName="title" maxlength="255" />
             @if (taskForm.controls.title.touched && taskForm.controls.title.hasError('required')) {
               <p class="field-error">Task title is required.</p>
             }
@@ -105,46 +92,42 @@
           </div>
 
           <div class="form-field">
-            <label for="task-description">Description</label>
-            <textarea id="task-description" formControlName="description" rows="3"></textarea>
+            <ion-textarea label="Description" label-placement="stacked" fill="outline" formControlName="description" rows="3" />
           </div>
 
           <div class="form-row">
             <div class="form-field">
-              <label for="task-status">Status</label>
-              <select id="task-status" formControlName="status">
-                <option value="TODO">To do</option>
-                <option value="IN_PROGRESS">In progress</option>
-                <option value="DONE">Done</option>
-              </select>
+              <ion-select label="Status" label-placement="stacked" fill="outline" formControlName="status">
+                <ion-select-option value="TODO">To do</ion-select-option>
+                <ion-select-option value="IN_PROGRESS">In progress</ion-select-option>
+                <ion-select-option value="DONE">Done</ion-select-option>
+              </ion-select>
             </div>
 
             <div class="form-field">
-              <label for="task-priority">Priority</label>
-              <select id="task-priority" formControlName="priority">
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-              </select>
+              <ion-select label="Priority" label-placement="stacked" fill="outline" formControlName="priority">
+                <ion-select-option value="LOW">Low</ion-select-option>
+                <ion-select-option value="MEDIUM">Medium</ion-select-option>
+                <ion-select-option value="HIGH">High</ion-select-option>
+              </ion-select>
             </div>
 
             <div class="form-field">
-              <label for="task-due-date">Due date</label>
-              <input id="task-due-date" type="date" formControlName="dueDate" />
+              <ion-input label="Due date" label-placement="stacked" fill="outline" type="date" formControlName="dueDate" />
             </div>
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="primary-button" [disabled]="isSaving()">
+            <ion-button type="submit" class="primary-button" [disabled]="isSaving()">
               @if (isSaving()) {
                 Saving...
               } @else {
                 Save task
               }
-            </button>
-            <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelForm()">
+            </ion-button>
+            <ion-button fill="outline" type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelForm()">
               Cancel
-            </button>
+            </ion-button>
           </div>
         </form>
       </section>
@@ -156,9 +139,9 @@
       <div class="state-message">
         <p>{{ loadError() }}</p>
         @if (invalidFilters()) {
-          <button type="button" class="secondary-button" (click)="clearFilters()">Clear filters</button>
+          <ion-button fill="outline" type="button" class="secondary-button" (click)="clearFilters()">Clear filters</ion-button>
         } @else {
-          <button type="button" class="secondary-button" (click)="loadTasks()">Try again</button>
+          <ion-button fill="outline" type="button" class="secondary-button" (click)="loadTasks()">Try again</ion-button>
         }
       </div>
     } @else if (tasks().length === 0) {
@@ -168,7 +151,7 @@
           <a routerLink="/projects">Go to Projects</a>
         } @else {
           <p>No tasks match these filters.</p>
-          <button type="button" class="secondary-button" (click)="clearFilters()">Clear filters</button>
+          <ion-button fill="outline" type="button" class="secondary-button" (click)="clearFilters()">Clear filters</ion-button>
         }
       </div>
     } @else {
@@ -189,8 +172,8 @@
               <span class="status">{{ task.status }}</span>
               <span class="priority">{{ task.priority }}</span>
               <div class="task-actions">
-                <button type="button" class="secondary-button" (click)="openEditForm(task)">Edit</button>
-                <button type="button" class="delete-button" (click)="deleteTask(task)">Delete</button>
+                <ion-button fill="outline" type="button" class="secondary-button" (click)="openEditForm(task)">Edit</ion-button>
+                <ion-button fill="clear" color="danger" type="button" class="delete-button" (click)="deleteTask(task)">Delete</ion-button>
               </div>
             </div>
           </article>
@@ -199,3 +182,4 @@
     }
   </section>
 </main>
+</ion-content>

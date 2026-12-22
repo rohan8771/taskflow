@@ -2,12 +2,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AlertController } from '@ionic/angular/alert-controller';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
+import { IonInput } from '@ionic/angular/ion-input';
+import { IonTextarea } from '@ionic/angular/ion-textarea';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 
 @Component({
   selector: 'app-projects-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [IonButton, IonContent, IonInput, IonTextarea, ReactiveFormsModule, RouterLink],
   templateUrl: './projects-page.html',
   styleUrl: './projects-page.css',
 })
@@ -33,6 +38,7 @@ export class ProjectsPage implements OnInit {
     private projectService: ProjectService,
     private authService: AuthService,
     private router: Router,
+    private alertController: AlertController,
   ) {}
 
   ngOnInit(): void {
@@ -120,12 +126,19 @@ export class ProjectsPage implements OnInit {
     });
   }
 
-  deleteProject(project: Project): void {
-    const confirmed = window.confirm(
-      `Delete "${project.name}"? Its tasks will also be deleted.`,
-    );
+  async deleteProject(project: Project): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Delete project?',
+      message: `Delete "${project.name}"? Its tasks will also be deleted.`,
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Delete', role: 'destructive' },
+      ],
+    });
+    await alert.present();
 
-    if (!confirmed) {
+    const { role } = await alert.onDidDismiss();
+    if (role !== 'destructive') {
       return;
     }
 

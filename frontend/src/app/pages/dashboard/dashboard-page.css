@@ -32,21 +32,21 @@ nav {
   flex-wrap: wrap;
 }
 
-nav a {
-  color: #34435d;
+nav ion-button {
+  --color: #34435d;
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
 }
 
-nav a.account-link {
+nav ion-button.account-link {
   font-family: Arial, Helvetica, sans-serif;
   font-size: 15px;
   font-weight: 500;
 }
 
-nav a:hover {
-  color: var(--color-primary);
+nav ion-button:hover {
+  --color: var(--color-primary);
 }
 
 h1,
@@ -167,17 +167,6 @@ h2 {
 
 .overdue-card strong {
   color: #b42318;
-}
-
-.logout-button,
-.error-state button {
-  padding: 10px 14px;
-  border: 1px solid #d5ddea;
-  border-radius: 10px;
-  color: #34435d;
-  background: #ffffff;
-  cursor: pointer;
-  font-weight: 600;
 }
 
 .message,

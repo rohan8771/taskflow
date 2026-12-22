@@ -26,17 +26,56 @@ body {
   background: radial-gradient(ellipse at top, #e5ebfa, #eef2f9 65%);
 }
 
-button,
-input,
-select,
-textarea {
+ion-button,
+ion-input,
+ion-select,
+ion-textarea {
   font: inherit;
 }
 
-button,
 a {
   -webkit-tap-highlight-color: transparent;
   transition: color 0.18s, background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+ion-input,
+ion-textarea,
+ion-select {
+  width: 100%;
+  --background: #fbfcff;
+  --border-color: #aebbd0;
+  --border-radius: 10px;
+  --color: var(--color-ink);
+  --highlight-color-focused: var(--color-primary);
+  --padding-bottom: 10px;
+  --padding-end: 11px;
+  --padding-start: 11px;
+  --padding-top: 10px;
+}
+
+ion-button {
+  --border-radius: 10px;
+  font-weight: 600;
+}
+
+ion-button.primary-button {
+  --background: var(--primary-gloss);
+  --background-hover: var(--color-primary-hover);
+  --box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 4px 10px rgb(38 72 194 / 20%);
+  --color: #ffffff;
+}
+
+ion-button.secondary-button,
+ion-button.logout-button {
+  --background: #ffffff;
+  --background-hover: #efedff;
+  --border-color: #d5ddea;
+  --color: #34435d;
+}
+
+ion-button.delete-button {
+  --background-hover: #ffe0dd;
+  --color: #b42318;
 }
 
 .brand-link {
@@ -70,29 +109,6 @@ a {
   place-items: center;
 }
 
-nav a {
-  border-radius: 4px;
-}
-
-nav a:hover {
-  background: #eae6ff;
-  box-shadow: 0 0 0 5px #eae6ff;
-}
-
-button.secondary-button:enabled:hover,
-button.logout-button:enabled:hover,
-.error-state button:enabled:hover {
-  border-color: #9c8ce4;
-  color: #382289;
-  background: #efedff;
-}
-
-button.delete-button:enabled:hover {
-  color: #8e1c15;
-  background: #ffe0dd;
-  box-shadow: 0 4px 12px rgb(180 35 24 / 14%);
-}
-
 :focus-visible {
   outline: 3px solid #6f52d9;
   outline-offset: 3px;
@@ -104,8 +120,11 @@ button.delete-button:enabled:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button,
   a {
+    transition: none;
+  }
+
+  ion-button::part(native) {
     transition: none;
   }
 }

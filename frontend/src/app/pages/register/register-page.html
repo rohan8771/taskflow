@@ -1,3 +1,4 @@
+<ion-content>
 <main class="login-page">
   <section class="login-card">
     <a class="brand-link" routerLink="/dashboard"><span class="brand-mark">T</span> TASKFLOW</a>
@@ -6,8 +7,7 @@
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
       <div class="form-field">
-        <label for="name">Name</label>
-        <input id="name" type="text" formControlName="name" autocomplete="name" placeholder="Your name" />
+        <ion-input label="Name" label-placement="stacked" fill="outline" type="text" formControlName="name" autocomplete="name" placeholder="Your name" />
         @if (registerForm.controls.name.touched && registerForm.controls.name.hasError('required')) {
           <p class="field-error">Name is required.</p>
         }
@@ -20,8 +20,7 @@
       </div>
 
       <div class="form-field">
-        <label for="email">Email</label>
-        <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+        <ion-input label="Email" label-placement="stacked" fill="outline" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
         @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('required')) {
           <p class="field-error">Email is required.</p>
         }
@@ -34,9 +33,10 @@
       </div>
 
       <div class="form-field">
-        <label for="password">Password</label>
-        <input
-          id="password"
+        <ion-input
+          label="Password"
+          label-placement="stacked"
+          fill="outline"
           type="password"
           formControlName="password"
           autocomplete="new-password"
@@ -50,13 +50,13 @@
         }
       </div>
 
-      <button type="submit" [disabled]="isSubmitting()">
+      <ion-button expand="block" type="submit" [disabled]="isSubmitting()">
         @if (isSubmitting()) {
           Creating account...
         } @else {
           Create account
         }
-      </button>
+      </ion-button>
       @if (apiError()) {
         <p class="field-error">{{ apiError() }}</p>
       }
@@ -68,3 +68,4 @@
     <p class="signup-note">Already registered? <a routerLink="/login">Sign in</a></p>
   </section>
 </main>
+</ion-content>

@@ -2,6 +2,8 @@ import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { IonButton } from '@ionic/angular/ion-button';
+import { IonContent } from '@ionic/angular/ion-content';
 import { AuthService } from '../../services/auth.service';
 import {
   OverdueTask,
@@ -16,7 +18,7 @@ import {
 
 @Component({
   selector: 'app-reports-page',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, IonButton, IonContent, RouterLink],
   templateUrl: './reports-page.html',
   styleUrl: './reports-page.css',
 })

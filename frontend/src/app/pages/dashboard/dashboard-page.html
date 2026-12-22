@@ -1,3 +1,4 @@
+<ion-content>
 <main class="dashboard-page">
   <header class="dashboard-header">
     <div>
@@ -7,13 +8,13 @@
     </div>
     <nav>
       <div class="nav-group">
-        <a routerLink="/projects">Projects</a>
-        <a routerLink="/tasks">Tasks</a>
-        <a routerLink="/reports">Reports</a>
+        <ion-button fill="clear" routerLink="/projects">Projects</ion-button>
+        <ion-button fill="clear" routerLink="/tasks">Tasks</ion-button>
+        <ion-button fill="clear" routerLink="/reports">Reports</ion-button>
       </div>
       <div class="nav-group">
-        <a class="account-link" routerLink="/change-password">Change password</a>
-        <button type="button" class="logout-button" (click)="logout()">Log out</button>
+        <ion-button fill="clear" class="account-link" routerLink="/change-password">Change password</ion-button>
+        <ion-button fill="outline" type="button" class="logout-button" (click)="logout()">Log out</ion-button>
       </div>
     </nav>
   </header>
@@ -27,7 +28,7 @@
     } @else if (errorMessage()) {
       <div class="error-state">
         <p>{{ errorMessage() }}</p>
-        <button type="button" (click)="loadDashboard()">Try again</button>
+        <ion-button type="button" (click)="loadDashboard()">Try again</ion-button>
       </div>
     } @else if (summary(); as data) {
       <div class="summary-grid">
@@ -59,3 +60,4 @@
     }
   </section>
 </main>
+</ion-content>

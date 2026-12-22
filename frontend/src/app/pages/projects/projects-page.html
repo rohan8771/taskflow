@@ -1,3 +1,4 @@
+<ion-content>
 <main class="projects-page">
   <header class="projects-header">
     <div>
@@ -6,9 +7,9 @@
       <p class="page-description">Organize your work, one project at a time.</p>
     </div>
     <nav>
-      <a routerLink="/dashboard">Dashboard</a>
-      <a routerLink="/tasks">Tasks</a>
-      <button type="button" class="primary-button" (click)="openCreateForm()">New project</button>
+      <ion-button fill="clear" routerLink="/dashboard">Dashboard</ion-button>
+      <ion-button fill="clear" routerLink="/tasks">Tasks</ion-button>
+      <ion-button type="button" class="primary-button" (click)="openCreateForm()">New project</ion-button>
     </nav>
   </header>
 
@@ -25,8 +26,7 @@
         <h2>{{ editingProject() ? 'Edit project' : 'Create a project' }}</h2>
         <form [formGroup]="projectForm" (ngSubmit)="saveProject()" novalidate>
           <div class="form-field">
-            <label for="project-name">Name</label>
-            <input id="project-name" type="text" formControlName="name" maxlength="150" />
+            <ion-input label="Name" label-placement="stacked" fill="outline" type="text" formControlName="name" maxlength="150" />
             @if (projectForm.controls.name.touched && projectForm.controls.name.hasError('required')) {
               <p class="field-error">Project name is required.</p>
             }
@@ -39,21 +39,20 @@
           </div>
 
           <div class="form-field">
-            <label for="project-description">Description</label>
-            <textarea id="project-description" formControlName="description" rows="3"></textarea>
+            <ion-textarea label="Description" label-placement="stacked" fill="outline" formControlName="description" rows="3" />
           </div>
 
           <div class="form-actions">
-            <button type="submit" class="primary-button" [disabled]="isSaving()">
+            <ion-button type="submit" class="primary-button" [disabled]="isSaving()">
               @if (isSaving()) {
                 Saving...
               } @else {
                 Save project
               }
-            </button>
-            <button type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelForm()">
+            </ion-button>
+            <ion-button fill="outline" type="button" class="secondary-button" [disabled]="isSaving()" (click)="cancelForm()">
               Cancel
-            </button>
+            </ion-button>
           </div>
         </form>
       </section>
@@ -64,12 +63,12 @@
     } @else if (loadError()) {
       <div class="state-message">
         <p>{{ loadError() }}</p>
-        <button type="button" class="secondary-button" (click)="loadProjects()">Try again</button>
+        <ion-button fill="outline" type="button" class="secondary-button" (click)="loadProjects()">Try again</ion-button>
       </div>
     } @else if (projects().length === 0) {
       <div class="state-message">
         <p>You don't have any projects yet.</p>
-        <button type="button" class="primary-button" (click)="openCreateForm()">Create your first project</button>
+        <ion-button type="button" class="primary-button" (click)="openCreateForm()">Create your first project</ion-button>
       </div>
     } @else {
       <div class="project-list">
@@ -84,8 +83,8 @@
               }
             </a>
             <div class="project-actions">
-              <button type="button" class="secondary-button" (click)="openEditForm(project)">Edit</button>
-              <button type="button" class="delete-button" (click)="deleteProject(project)">Delete</button>
+              <ion-button fill="outline" type="button" class="secondary-button" (click)="openEditForm(project)">Edit</ion-button>
+              <ion-button fill="clear" color="danger" type="button" class="delete-button" (click)="deleteProject(project)">Delete</ion-button>
             </div>
           </article>
         }
@@ -93,3 +92,4 @@
     }
   </section>
 </main>
+</ion-content>

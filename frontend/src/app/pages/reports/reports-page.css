@@ -62,15 +62,15 @@ nav {
   justify-content: flex-end;
 }
 
-nav a {
-  color: #34435d;
+nav ion-button {
+  --color: #34435d;
   font-weight: 600;
   font-size: 16px;
   text-decoration: none;
 }
 
-nav a:hover {
-  color: var(--color-primary);
+nav ion-button:hover {
+  --color: var(--color-primary);
 }
 
 .report-section {
@@ -126,17 +126,6 @@ nav a:hover {
 
 .state-message p:last-child {
   margin-bottom: 0;
-}
-
-.secondary-button {
-  padding: 9px 13px;
-  border: 1px solid #d5ddea;
-  border-radius: 10px;
-  color: #34435d;
-  background: #ffffff;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 600;
 }
 
 .report-description {
