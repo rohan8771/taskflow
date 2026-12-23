@@ -97,7 +97,7 @@ nav ion-button[fill="clear"]:hover,
 
 .filters-card form {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
   gap: 12px;
 }

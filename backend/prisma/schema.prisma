@@ -32,6 +32,7 @@ model Project {
   tasks       Task[]
 
   @@index([userId], map: "idx_projects_user")
+  @@index([userId, createdAt], map: "idx_projects_user_created_at")
   @@map("projects")
 }
 
@@ -49,6 +50,8 @@ model Task {
   images      TaskImage[]
 
   @@index([projectId], map: "idx_tasks_project")
+  @@index([projectId, createdAt], map: "idx_tasks_project_created_at")
+  @@index([createdAt], map: "idx_tasks_created_at")
   @@index([status], map: "idx_tasks_status")
   @@index([priority], map: "idx_tasks_priority")
   @@index([dueDate], map: "idx_tasks_due_date")

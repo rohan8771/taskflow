@@ -58,6 +58,9 @@
           <ion-select-option value="false">Not overdue</ion-select-option>
         </ion-select>
 
+        <ion-input label="Created from" label-placement="stacked" fill="outline" type="date" formControlName="createdFrom" (ionChange)="applyFilters()" />
+        <ion-input label="Created to" label-placement="stacked" fill="outline" type="date" formControlName="createdTo" (ionChange)="applyFilters()" />
+
         <ion-button fill="outline" type="button" class="secondary-button" (click)="clearFilters()">Clear filters</ion-button>
       </form>
     </section>

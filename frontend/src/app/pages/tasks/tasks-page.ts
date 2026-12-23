@@ -51,6 +51,8 @@ export class TasksPage implements OnInit {
     priority: new FormControl<TaskPriority | ''>('', { nonNullable: true }),
     projectId: new FormControl('', { nonNullable: true }),
     overdue: new FormControl<'' | 'true' | 'false'>('', { nonNullable: true }),
+    createdFrom: new FormControl('', { nonNullable: true }),
+    createdTo: new FormControl('', { nonNullable: true }),
   });
 
   taskForm = new FormGroup({
@@ -103,6 +105,8 @@ export class TasksPage implements OnInit {
         priority,
         projectId: params.get('projectId') ?? '',
         overdue,
+        createdFrom: params.get('createdFrom') ?? '',
+        createdTo: params.get('createdTo') ?? '',
       });
       this.loadTasks();
     });
@@ -125,7 +129,15 @@ export class TasksPage implements OnInit {
     this.loadError.set('');
 
     const filterValues = this.filtersForm.getRawValue();
-    const filters: TaskFilters = {};
+    const creationTimeFilters = this.creationTimeFilters(filterValues.createdFrom, filterValues.createdTo);
+    if (!creationTimeFilters) {
+      this.isLoading.set(false);
+      this.invalidFilters.set(true);
+      this.loadError.set('Invalid creation date range. Check the dates and try again.');
+      return;
+    }
+    this.invalidFilters.set(false);
+    const filters: TaskFilters = { ...creationTimeFilters };
 
     if (filterValues.status !== '') {
       filters.status = filterValues.status;
@@ -169,7 +181,9 @@ export class TasksPage implements OnInit {
       filters.status === (params.get('status') ?? '') &&
       filters.priority === (params.get('priority') ?? '') &&
       filters.projectId === (params.get('projectId') ?? '') &&
-      filters.overdue === (params.get('overdue') ?? '')
+      filters.overdue === (params.get('overdue') ?? '') &&
+      filters.createdFrom === (params.get('createdFrom') ?? '') &&
+      filters.createdTo === (params.get('createdTo') ?? '')
     ) {
       this.loadTasks();
       return;
@@ -182,12 +196,21 @@ export class TasksPage implements OnInit {
         priority: filters.priority || null,
         projectId: filters.projectId || null,
         overdue: filters.overdue || null,
+        createdFrom: filters.createdFrom || null,
+        createdTo: filters.createdTo || null,
       },
     });
   }
 
   clearFilters(): void {
-    this.filtersForm.reset({ status: '', priority: '', projectId: '', overdue: '' });
+    this.filtersForm.reset({
+      status: '',
+      priority: '',
+      projectId: '',
+      overdue: '',
+      createdFrom: '',
+      createdTo: '',
+    });
     this.applyFilters();
   }
 
@@ -316,6 +339,50 @@ export class TasksPage implements OnInit {
 
   projectName(projectId: string): string {
     return this.projects().find((project) => project.id === projectId)?.name ?? 'Unknown project';
+  }
+
+  private creationTimeFilters(
+    from: string,
+    to: string,
+  ): Pick<TaskFilters, 'createdFrom' | 'createdBefore'> | null {
+    const start = from ? this.startOfLocalDate(from) : null;
+    const end = to ? this.startOfLocalDate(to) : null;
+    if ((from && !start) || (to && !end) || (from && to && from > to)) {
+      return null;
+    }
+
+    if (end) {
+      end.setDate(end.getDate() + 1);
+      end.setHours(0, 0, 0, 0);
+    }
+    if (
+      (start && (start.getUTCFullYear() < 1 || start.getUTCFullYear() > 9999)) ||
+      (end && (end.getUTCFullYear() < 1 || end.getUTCFullYear() > 9999))
+    ) {
+      return null;
+    }
+
+    return {
+      ...(start ? { createdFrom: start.toISOString() } : {}),
+      ...(end ? { createdBefore: end.toISOString() } : {}),
+    };
+  }
+
+  private startOfLocalDate(value: string): Date | null {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return null;
+    }
+    const date = new Date(`${value}T00:00:00`);
+    const [year, month, day] = value.split('-').map(Number);
+    if (
+      year < 1 ||
+      date.getFullYear() !== year ||
+      date.getMonth() + 1 !== month ||
+      date.getDate() !== day
+    ) {
+      return null;
+    }
+    return date;
   }
 
   private toLocalDate(value: string | null): string {

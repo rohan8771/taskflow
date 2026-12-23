@@ -45,6 +45,14 @@ export const taskRepository = {
         },
         ...(filters.status !== undefined ? { status: filters.status } : {}),
         ...(filters.priority !== undefined ? { priority: filters.priority } : {}),
+        ...(filters.createdFrom !== undefined || filters.createdBefore !== undefined
+          ? {
+              createdAt: {
+                ...(filters.createdFrom !== undefined ? { gte: new Date(filters.createdFrom) } : {}),
+                ...(filters.createdBefore !== undefined ? { lt: new Date(filters.createdBefore) } : {})
+              }
+            }
+          : {}),
         ...(andConditions.length > 0 ? { AND: andConditions } : {})
       },
       orderBy: { createdAt: "desc" }

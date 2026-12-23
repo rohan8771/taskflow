@@ -325,10 +325,13 @@ On update, omitted `description` and `dueDate` are cleared to `null`. `title`, `
 | `priority` | `LOW`, `MEDIUM`, `HIGH` | Filter by priority. |
 | `projectId` | UUID | Filter by project. |
 | `overdue` | `true`, `false` | Filter by whether the task is overdue. |
+| `createdFrom` | ISO 8601 timestamp with timezone | Include tasks created at or after this time. |
+| `createdBefore` | ISO 8601 timestamp with timezone | Include tasks created before this time (exclusive). |
 
 Example: `GET /tasks?status=TODO&priority=HIGH&overdue=true`
 
 A task is overdue when its due date is before the current time and its status is not `DONE`. `overdue=false` includes completed tasks, tasks without a due date, and tasks whose due date is not in the past.
+Either creation-time boundary may be omitted. When both are present, `createdBefore` must be later than `createdFrom`.
 
 ### Task endpoints
 

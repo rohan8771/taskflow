@@ -23,6 +23,8 @@ export type TaskFilters = {
   priority?: TaskPriority;
   projectId?: string;
   overdue?: boolean;
+  createdFrom?: string;
+  createdBefore?: string;
 };
 
 type TaskListResponse = {
@@ -91,6 +93,12 @@ export class TaskService {
     }
     if (filters.overdue !== undefined) {
       params = params.set('overdue', filters.overdue);
+    }
+    if (filters.createdFrom) {
+      params = params.set('createdFrom', filters.createdFrom);
+    }
+    if (filters.createdBefore) {
+      params = params.set('createdBefore', filters.createdBefore);
     }
 
     return this.http.get<TaskListResponse>(this.apiUrl, { params });
