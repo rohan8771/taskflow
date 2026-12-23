@@ -41,6 +41,22 @@ type TaskResponse = {
   };
 };
 
+type TaskImageResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    image: { id: string };
+  };
+};
+
+type TaskImageListResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    images: { id: string }[];
+  };
+};
+
 type TaskInput = {
   title: string;
   description: string | null;
@@ -82,6 +98,20 @@ export class TaskService {
 
   getTask(id: string): Observable<TaskResponse> {
     return this.http.get<TaskResponse>(`${this.apiUrl}/${id}`);
+  }
+
+  uploadImage(id: string, image: Blob): Observable<TaskImageResponse> {
+    const formData = new FormData();
+    formData.append('image', image, 'photo');
+    return this.http.post<TaskImageResponse>(`${this.apiUrl}/${id}/images`, formData);
+  }
+
+  getImages(id: string): Observable<TaskImageListResponse> {
+    return this.http.get<TaskImageListResponse>(`${this.apiUrl}/${id}/images`);
+  }
+
+  getImage(id: string, imageId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/${id}/images/${imageId}`, { responseType: 'blob' });
   }
 
   createTask(input: CreateTaskInput): Observable<TaskResponse> {

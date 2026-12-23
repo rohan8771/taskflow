@@ -1,6 +1,7 @@
 import { Prisma } from "../generated/prisma/client.ts";
 import { prisma } from "../config/prisma.ts";
 import type { TaskFilters } from "../dto/task-filters.ts";
+import { HttpError } from "../utils/http-error.ts";
 
 type CreateTaskData = {
   projectId: string;
@@ -69,7 +70,24 @@ export const taskRepository = {
     });
   },
 
-  delete(id: string) {
-    return prisma.task.delete({ where: { id } });
+  delete(id: string, userId: string) {
+    return prisma.$transaction(async (transaction) => {
+      const tasks = await transaction.$queryRaw<{ id: string }[]>`
+        SELECT t.id FROM tasks t
+        JOIN projects p ON p.id = t.project_id
+        WHERE t.id = ${id}::uuid AND p.user_id = ${userId}::uuid
+        FOR UPDATE OF t
+      `;
+      if (tasks.length === 0) {
+        throw new HttpError(404, "Task not found");
+      }
+
+      const images = await transaction.taskImage.findMany({
+        where: { taskId: id },
+        select: { storageKey: true }
+      });
+      await transaction.task.delete({ where: { id } });
+      return images.map((image) => image.storageKey);
+    });
   }
 };

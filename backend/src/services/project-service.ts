@@ -1,6 +1,7 @@
 import { Prisma } from "../generated/prisma/client.ts";
 import { projectRepository } from "../repositories/project-repository.ts";
 import { HttpError } from "../utils/http-error.ts";
+import { deleteImageFiles } from "../utils/image-storage.ts";
 import type { ProjectInput } from "../validators/project-validator.ts";
 
 export function createProject(userId: string, input: ProjectInput) {
@@ -44,9 +45,11 @@ export async function updateProject(userId: string, projectId: string, input: Pr
 }
 
 export async function deleteProject(userId: string, projectId: string) {
+  let storageKeys: string[];
   try {
-    await projectRepository.delete(projectId, userId);
+    storageKeys = await projectRepository.delete(projectId, userId);
   } catch (error: unknown) {
     handleProjectWriteError(error);
   }
+  await deleteImageFiles(storageKeys);
 }

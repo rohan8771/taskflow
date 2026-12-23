@@ -58,6 +58,55 @@
           </div>
         </dl>
       </article>
+      <section class="details-card photo-section" aria-labelledby="photos-heading">
+        <h2 id="photos-heading">Photos</h2>
+        <ion-button type="button" (click)="takePhoto()" [disabled]="isTakingPhoto() || isUploadingPhoto()">
+          {{ isUploadingPhoto() ? 'Uploading...' : isTakingPhoto() ? 'Opening camera...' : 'Take picture' }}
+        </ion-button>
+        @if (cameraMessage()) {
+          <p role="status">{{ cameraMessage() }}</p>
+        }
+        @if (photoPreview(); as preview) {
+          @if (!photoSaved()) {
+            <p>This photo has not been confirmed as saved.</p>
+            @if (!isUploadingPhoto()) {
+              <ion-button fill="outline" type="button" (click)="uploadPhoto()">Retry upload</ion-button>
+            }
+            <img class="photo-preview" [src]="preview" alt="Preview of the captured photo">
+          }
+        }
+        @if (imagesLoading()) {
+          <p role="status">Loading photos...</p>
+        } @else if (imagesError()) {
+          <p role="alert">{{ imagesError() }}</p>
+          <ion-button fill="outline" type="button" (click)="loadImages()">Try again</ion-button>
+        } @else if (images().length === 0) {
+          <p>No photos yet.</p>
+        }
+        @if (images().length > 0) {
+          <div class="photo-grid">
+            @for (image of images(); track image.id; let index = $index) {
+              <button class="photo-thumbnail" type="button" (click)="selectedImage.set(image)"
+                [attr.aria-label]="'View photo ' + (index + 1)">
+                <img [src]="image.url" alt="">
+              </button>
+            }
+          </div>
+        }
+      </section>
+      <ion-modal [isOpen]="selectedImage() !== null" (didDismiss)="selectedImage.set(null)"
+        aria-label="Photo viewer">
+        <ng-template>
+          <ion-content>
+            <div class="photo-viewer">
+              <ion-button fill="clear" type="button" (click)="selectedImage.set(null)">Close</ion-button>
+              @if (selectedImage(); as image) {
+                <img [src]="image.url" alt="Enlarged task photo">
+              }
+            </div>
+          </ion-content>
+        </ng-template>
+      </ion-modal>
     }
   </section>
 </main>

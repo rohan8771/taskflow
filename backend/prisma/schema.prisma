@@ -46,10 +46,21 @@ model Task {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  images      TaskImage[]
 
   @@index([projectId], map: "idx_tasks_project")
   @@index([status], map: "idx_tasks_status")
   @@index([priority], map: "idx_tasks_priority")
   @@index([dueDate], map: "idx_tasks_due_date")
   @@map("tasks")
+}
+
+model TaskImage {
+  id         String @id @default(uuid()) @db.Uuid
+  taskId     String @map("task_id") @db.Uuid
+  storageKey String @unique @map("storage_key")
+  task       Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId], map: "idx_task_images_task")
+  @@map("task_images")
 }

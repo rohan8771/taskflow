@@ -3,6 +3,7 @@ import { projectRepository } from "../repositories/project-repository.ts";
 import { taskRepository } from "../repositories/task-repository.ts";
 import type { TaskFilters } from "../dto/task-filters.ts";
 import { HttpError } from "../utils/http-error.ts";
+import { deleteImageFiles } from "../utils/image-storage.ts";
 import type { CreateTaskInput, UpdateTaskInput } from "../validators/task-validator.ts";
 
 export async function createTask(userId: string, input: CreateTaskInput) {
@@ -62,11 +63,11 @@ export async function updateTask(userId: string, taskId: string, input: UpdateTa
 }
 
 export async function deleteTask(userId: string, taskId: string) {
-  await getTask(userId, taskId);
-
+  let storageKeys: string[];
   try {
-    await taskRepository.delete(taskId);
+    storageKeys = await taskRepository.delete(taskId, userId);
   } catch (error: unknown) {
     handleTaskWriteError(error);
   }
+  await deleteImageFiles(storageKeys);
 }

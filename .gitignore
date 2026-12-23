@@ -5,3 +5,4 @@ dist/
 .env.*
 !.env.example
 backend/src/generated/prisma/
+backend/uploads/
