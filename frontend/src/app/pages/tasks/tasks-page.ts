@@ -12,6 +12,7 @@ import { IonInput } from '@ionic/angular/ion-input';
 import { IonSelect } from '@ionic/angular/ion-select';
 import { IonSelectOption } from '@ionic/angular/ion-select-option';
 import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 import { Task, TaskFilters, TaskPriority, TaskService, TaskStatus } from '../../services/task.service';
@@ -110,7 +111,11 @@ export class TasksPage implements OnInit {
   loadProjects(): void {
     this.projectService.getProjects().subscribe({
       next: (response) => this.projects.set(response.data.projects),
-      error: (error: unknown) => this.handleApiError(error, 'Could not load projects for the task form.'),
+      error: (error: unknown) => this.handleApiError(
+        error,
+        'Could not load projects for the task form.',
+        'Loading projects took too long. Refresh the page to try again.',
+      ),
     });
   }
 
@@ -146,11 +151,13 @@ export class TasksPage implements OnInit {
         error: (error: unknown) => {
           this.isLoading.set(false);
           if (error instanceof HttpErrorResponse && error.status === 401) {
-            this.handleApiError(error, 'Could not load tasks.');
+            this.handleApiError(error, 'Could not load tasks.', readTimeoutMessage);
             return;
           }
 
-          this.loadError.set('Could not load tasks. Please try again.');
+          this.loadError.set(
+            isRequestTimeout(error) ? readTimeoutMessage : 'Could not load tasks. Please try again.',
+          );
         },
       });
   }
@@ -264,7 +271,11 @@ export class TasksPage implements OnInit {
       },
       error: (error: unknown) => {
         this.isSaving.set(false);
-        this.handleApiError(error, 'Could not save the task. Please try again.');
+        this.handleApiError(
+          error,
+          'Could not save the task. Please try again.',
+          'The request timed out. The task may have been saved; refresh the task list and check before retrying.',
+        );
       },
     });
   }
@@ -294,7 +305,11 @@ export class TasksPage implements OnInit {
         this.successMessage.set('Task deleted.');
       },
       error: (error: unknown) => {
-        this.handleApiError(error, 'Could not delete the task. Please try again.');
+        this.handleApiError(
+          error,
+          'Could not delete the task. Please try again.',
+          'The request timed out. The task may have been deleted; refresh the task list and check before retrying.',
+        );
       },
     });
   }
@@ -320,13 +335,13 @@ export class TasksPage implements OnInit {
     return new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
   }
 
-  private handleApiError(error: unknown, fallbackMessage: string): void {
+  private handleApiError(error: unknown, fallbackMessage: string, timeoutMessage: string): void {
     if (error instanceof HttpErrorResponse && error.status === 401) {
       this.authService.logout();
       this.router.navigateByUrl('/login');
       return;
     }
 
-    this.errorMessage.set(fallbackMessage);
+    this.errorMessage.set(isRequestTimeout(error) ? timeoutMessage : fallbackMessage);
   }
 }

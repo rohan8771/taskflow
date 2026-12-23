@@ -13,6 +13,15 @@ const app = express();
 
 app.use(cors({ origin: env.frontendOrigins }));
 app.use(express.json());
+
+// Temporary delays for manually testing frontend timeouts.
+// app.post("/api/auth/login", (_request, _response, next) => {
+//   setTimeout(next, 25_000);
+// });
+// app.post("/api/tasks/:id/images", (_request, _response, next) => {
+//   setTimeout(next, 65_000);
+// });
+
 app.use("/api/auth", authRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/projects", projectRouter);

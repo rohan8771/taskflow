@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
+import { isRequestTimeout } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -70,7 +71,9 @@ export class ResetPasswordPage implements OnInit {
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 400) {
+        if (isRequestTimeout(error)) {
+          this.apiError.set('The request timed out. Your password may have been reset; try signing in with the new password.');
+        } else if (error instanceof HttpErrorResponse && error.status === 400) {
           this.apiError.set('This reset link is invalid or has expired. Request a new link.');
         } else if (error instanceof HttpErrorResponse && error.status === 0) {
           this.apiError.set('Could not connect to the server. Check that the backend is running.');

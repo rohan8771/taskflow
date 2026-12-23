@@ -7,6 +7,7 @@ import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
 import { IonTextarea } from '@ionic/angular/ion-textarea';
+import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 
@@ -57,11 +58,13 @@ export class ProjectsPage implements OnInit {
       error: (error: unknown) => {
         this.isLoading.set(false);
         if (error instanceof HttpErrorResponse && error.status === 401) {
-          this.handleApiError(error, 'Could not load projects. Please try again.');
+          this.handleApiError(error, 'Could not load projects. Please try again.', readTimeoutMessage);
           return;
         }
 
-        this.loadError.set('Could not load projects. Please try again.');
+        this.loadError.set(
+          isRequestTimeout(error) ? readTimeoutMessage : 'Could not load projects. Please try again.',
+        );
       },
     });
   }
@@ -121,7 +124,11 @@ export class ProjectsPage implements OnInit {
       },
       error: (error: unknown) => {
         this.isSaving.set(false);
-        this.handleApiError(error, 'Could not save the project. Please try again.');
+        this.handleApiError(
+          error,
+          'Could not save the project. Please try again.',
+          'The request timed out. The project may have been saved; refresh the project list and check before retrying.',
+        );
       },
     });
   }
@@ -151,18 +158,22 @@ export class ProjectsPage implements OnInit {
         this.successMessage.set('Project and its tasks were deleted.');
       },
       error: (error: unknown) => {
-        this.handleApiError(error, 'Could not delete the project. Please try again.');
+        this.handleApiError(
+          error,
+          'Could not delete the project. Please try again.',
+          'The request timed out. The project may have been deleted; refresh the project list and check before retrying.',
+        );
       },
     });
   }
 
-  private handleApiError(error: unknown, fallbackMessage: string): void {
+  private handleApiError(error: unknown, fallbackMessage: string, timeoutMessage: string): void {
     if (error instanceof HttpErrorResponse && error.status === 401) {
       this.authService.logout();
       this.router.navigateByUrl('/login');
       return;
     }
 
-    this.errorMessage.set(fallbackMessage);
+    this.errorMessage.set(isRequestTimeout(error) ? timeoutMessage : fallbackMessage);
   }
 }

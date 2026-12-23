@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
+import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -51,7 +52,9 @@ export class LoginPage {
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 0) {
+        if (isRequestTimeout(error)) {
+          this.apiError.set(readTimeoutMessage);
+        } else if (error instanceof HttpErrorResponse && error.status === 0) {
           this.apiError.set('Could not connect to the server. Check that the backend is running.');
         } else if (error instanceof HttpErrorResponse && error.status === 401) {
           this.apiError.set('Invalid email or password.');

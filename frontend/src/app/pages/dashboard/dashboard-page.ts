@@ -3,6 +3,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
+import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 import { DashboardService, DashboardSummary } from '../../services/dashboard.service';
 
@@ -45,7 +46,9 @@ export class DashboardPage implements OnInit {
           return;
         }
 
-        this.errorMessage.set('Could not load the dashboard. Please try again.');
+        this.errorMessage.set(
+          isRequestTimeout(error) ? readTimeoutMessage : 'Could not load the dashboard. Please try again.',
+        );
       },
     });
   }

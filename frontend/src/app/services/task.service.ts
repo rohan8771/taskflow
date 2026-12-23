@@ -103,7 +103,9 @@ export class TaskService {
   uploadImage(id: string, image: Blob): Observable<TaskImageResponse> {
     const formData = new FormData();
     formData.append('image', image, 'photo');
-    return this.http.post<TaskImageResponse>(`${this.apiUrl}/${id}/images`, formData);
+    return this.http.post<TaskImageResponse>(`${this.apiUrl}/${id}/images`, formData, {
+      timeout: 60_000,
+    });
   }
 
   getImages(id: string): Observable<TaskImageListResponse> {

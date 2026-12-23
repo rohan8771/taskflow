@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
+import { isRequestTimeout } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -71,7 +72,9 @@ export class ChangePasswordPage {
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 401) {
+        if (isRequestTimeout(error)) {
+          this.errorMessage.set('The request timed out. Your password may have changed; check by signing in with the new password.');
+        } else if (error instanceof HttpErrorResponse && error.status === 401) {
           this.authService.logout();
           this.router.navigateByUrl('/login');
         } else if (error instanceof HttpErrorResponse && error.status === 400) {

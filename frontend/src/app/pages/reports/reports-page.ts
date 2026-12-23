@@ -4,6 +4,7 @@ import { Component, OnInit, computed, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
+import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 import {
   OverdueTask,
@@ -135,6 +136,6 @@ export class ReportsPage implements OnInit {
       return;
     }
 
-    setError(fallbackMessage);
+    setError(isRequestTimeout(error) ? readTimeoutMessage : fallbackMessage);
   }
 }

@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
+import { isRequestTimeout } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -44,7 +45,9 @@ export class ForgotPasswordPage {
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 0) {
+        if (isRequestTimeout(error)) {
+          this.apiError.set('The request timed out. A reset email may have been sent; check your inbox before trying again.');
+        } else if (error instanceof HttpErrorResponse && error.status === 0) {
           this.apiError.set('Could not connect to the server. Check that the backend is running.');
         } else if (error instanceof HttpErrorResponse && error.status === 503) {
           this.apiError.set('Email service is not configured. Please try again later.');

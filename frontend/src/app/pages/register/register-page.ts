@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonInput } from '@ionic/angular/ion-input';
+import { isRequestTimeout } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -54,7 +55,9 @@ export class RegisterPage {
       },
       error: (error: unknown) => {
         this.isSubmitting.set(false);
-        if (error instanceof HttpErrorResponse && error.status === 0) {
+        if (isRequestTimeout(error)) {
+          this.apiError.set('The request timed out. Your account may have been created; try signing in before registering again.');
+        } else if (error instanceof HttpErrorResponse && error.status === 0) {
           this.apiError.set('Could not connect to the server. Check that the backend is running.');
         } else if (error instanceof HttpErrorResponse && error.status === 409) {
           this.apiError.set('An account with this email already exists.');

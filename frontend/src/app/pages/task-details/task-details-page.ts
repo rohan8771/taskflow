@@ -8,6 +8,7 @@ import { firstValueFrom, forkJoin, map, of, Subscription, switchMap } from 'rxjs
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
+import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
 import { Task, TaskService } from '../../services/task.service';
@@ -97,7 +98,9 @@ export class TaskDetailsPage implements OnInit {
         }
 
         this.errorMessage.set(
-          error instanceof HttpErrorResponse && (error.status === 404 || error.status === 400)
+          isRequestTimeout(error)
+            ? readTimeoutMessage
+            : error instanceof HttpErrorResponse && (error.status === 404 || error.status === 400)
             ? 'Task or project not found.'
             : 'Could not load task details. Please try again.',
         );
@@ -137,7 +140,9 @@ export class TaskDetailsPage implements OnInit {
           return;
         }
         console.error('Could not load photos:', error);
-        this.imagesError.set('Could not load photos. Please try again.');
+        this.imagesError.set(
+          isRequestTimeout(error) ? readTimeoutMessage : 'Could not load photos. Please try again.',
+        );
       },
     });
   }
@@ -222,7 +227,9 @@ export class TaskDetailsPage implements OnInit {
         return;
       }
       console.error('Could not upload photo:', error);
-      if (error instanceof HttpErrorResponse && error.status === 413) {
+      if (isRequestTimeout(error)) {
+        this.cameraMessage.set('The upload timed out. The photo may already have been saved; check before retrying.');
+      } else if (error instanceof HttpErrorResponse && error.status === 413) {
         this.cameraMessage.set('Photo is too large. The maximum size is 10 MiB.');
       } else if (error instanceof HttpErrorResponse && error.status === 400 &&
         typeof error.error?.message === 'string') {
