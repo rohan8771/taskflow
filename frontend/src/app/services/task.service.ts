@@ -124,6 +124,10 @@ export class TaskService {
     return this.http.get(`${this.apiUrl}/${id}/images/${imageId}`, { responseType: 'blob' });
   }
 
+  deleteImage(id: string, imageId: string): Observable<unknown> {
+    return this.http.delete(`${this.apiUrl}/${id}/images/${imageId}`);
+  }
+
   createTask(input: CreateTaskInput): Observable<TaskResponse> {
     return this.http.post<TaskResponse>(this.apiUrl, input);
   }

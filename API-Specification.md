@@ -78,6 +78,7 @@ Paths are relative to the base URL above.
 | GET | `/tasks/:id/images` | List a task's images | Yes |
 | POST | `/tasks/:id/images` | Upload a task image | Yes |
 | GET | `/tasks/:id/images/:imageId` | Retrieve a task image | Yes |
+| DELETE | `/tasks/:id/images/:imageId` | Delete a task image | Yes |
 | GET | `/reports/task-summary` | Get task counts by status and priority | Yes |
 | GET | `/reports/overdue-tasks` | Get overdue tasks | Yes |
 | GET | `/reports/project-summary` | Get task counts per project | Yes |
@@ -354,8 +355,9 @@ Images belong to a task and are accessible only to its owner.
 - `GET /tasks/:id/images` returns `{ "images": [{ "id": "<image-id>" }] }` in the `data` field.
 - `POST /tasks/:id/images` accepts one `multipart/form-data` file field named `image`. It returns `201` with `{ "image": { "id": "<image-id>" } }` in the `data` field. Images must be JPEG, PNG, or WebP, at most 10 MiB each, with no more than five images per task.
 - `GET /tasks/:id/images/:imageId` returns the image bytes with the appropriate image content type.
+- `DELETE /tasks/:id/images/:imageId` removes the image and returns `200` with `{}` in the `data` field. Invalid IDs return `400`; a missing or inaccessible task or image returns `404`.
 
-Deleting a task or project also removes its image records and attempts to remove the image files. If file removal fails, the API reports an error even though the task or project has already been deleted. An interrupted cleanup can leave unused files on disk.
+Deleting an image, task, or project removes its image records and attempts to remove the image files. If file removal fails, the API reports an error even though the records have already been deleted. An interrupted cleanup can leave unused files on disk.
 
 ## Dashboard
 

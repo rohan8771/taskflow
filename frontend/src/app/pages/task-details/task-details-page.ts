@@ -8,6 +8,7 @@ import { firstValueFrom, forkJoin, map, of, Subscription, switchMap } from 'rxjs
 import { IonButton } from '@ionic/angular/ion-button';
 import { IonContent } from '@ionic/angular/ion-content';
 import { IonModal } from '@ionic/angular/ion-modal';
+import { AlertController } from '@ionic/angular/alert-controller';
 import { isRequestTimeout, readTimeoutMessage } from '../../api-timeout';
 import { AuthService } from '../../services/auth.service';
 import { Project, ProjectService } from '../../services/project.service';
@@ -33,6 +34,8 @@ export class TaskDetailsPage implements OnInit {
   selectedImage = signal<{ id: string; url: string } | null>(null);
   imagesLoading = signal(false);
   imagesError = signal('');
+  isDeletingPhoto = signal(false);
+  deletePhotoError = signal('');
   private request?: Subscription;
   private imagesRequest?: Subscription;
 
@@ -42,6 +45,7 @@ export class TaskDetailsPage implements OnInit {
     private taskService: TaskService,
     private projectService: ProjectService,
     private authService: AuthService,
+    private alertController: AlertController,
     private destroyRef: DestroyRef,
   ) {}
 
@@ -240,6 +244,71 @@ export class TaskDetailsPage implements OnInit {
     } finally {
       if (!this.destroyRef.destroyed) {
         this.isUploadingPhoto.set(false);
+      }
+    }
+  }
+
+  async deletePhoto(): Promise<void> {
+    const taskId = this.task()?.id;
+    const image = this.selectedImage();
+    if (!taskId || !image || this.isDeletingPhoto()) {
+      return;
+    }
+
+    this.isDeletingPhoto.set(true);
+    this.deletePhotoError.set('');
+    try {
+      const alert = await this.alertController.create({
+        header: 'Delete photo?',
+        message: 'Delete this photo from the task?',
+        buttons: [
+          { text: 'Cancel', role: 'cancel' },
+          { text: 'Delete', role: 'destructive' },
+        ],
+      });
+      await alert.present();
+      const { role } = await alert.onDidDismiss();
+      if (role !== 'destructive' || this.destroyRef.destroyed ||
+        this.task()?.id !== taskId || this.selectedImage()?.id !== image.id) {
+        return;
+      }
+
+      await firstValueFrom(
+        this.taskService.deleteImage(taskId, image.id).pipe(takeUntilDestroyed(this.destroyRef)),
+      );
+      if (this.destroyRef.destroyed || this.task()?.id !== taskId) {
+        return;
+      }
+      this.imagesRequest?.unsubscribe();
+      this.selectedImage.set(null);
+      this.images.update((images) => {
+        for (const item of images) {
+          if (item.id === image.id) {
+            URL.revokeObjectURL(item.url);
+          }
+        }
+        return images.filter((item) => item.id !== image.id);
+      });
+      this.loadImages();
+    } catch (error: unknown) {
+      if (this.destroyRef.destroyed || this.task()?.id !== taskId) {
+        return;
+      }
+      if (error instanceof HttpErrorResponse && error.status === 401) {
+        this.authService.logout();
+        this.router.navigateByUrl('/login');
+        return;
+      }
+      console.error('Could not delete photo:', error);
+      const message = 'Could not confirm deletion. Refresh photos and check before retrying.';
+      if (this.selectedImage()?.id === image.id) {
+        this.deletePhotoError.set(message);
+      } else {
+        this.imagesError.set(message);
+      }
+    } finally {
+      if (!this.destroyRef.destroyed) {
+        this.isDeletingPhoto.set(false);
       }
     }
   }

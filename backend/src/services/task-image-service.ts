@@ -3,7 +3,7 @@ import { mkdir, open, readFile, unlink } from "node:fs/promises";
 import { fileTypeFromBuffer } from "file-type";
 import { taskImageRepository } from "../repositories/task-image-repository.ts";
 import { HttpError } from "../utils/http-error.ts";
-import { getImagePath, imageDirectory } from "../utils/image-storage.ts";
+import { deleteImageFiles, getImagePath, imageDirectory } from "../utils/image-storage.ts";
 import { getTask } from "./task-service.ts";
 
 const imageTypes = {
@@ -80,4 +80,9 @@ export async function getTaskImage(userId: string, taskId: string, imageId: stri
   }
 
   return { data, contentType };
+}
+
+export async function deleteTaskImage(userId: string, taskId: string, imageId: string) {
+  const storageKey = await taskImageRepository.delete(taskId, imageId, userId);
+  await deleteImageFiles([storageKey]);
 }

@@ -86,7 +86,7 @@
         @if (images().length > 0) {
           <div class="photo-grid">
             @for (image of images(); track image.id; let index = $index) {
-              <button class="photo-thumbnail" type="button" (click)="selectedImage.set(image)"
+              <button class="photo-thumbnail" type="button" (click)="deletePhotoError.set(''); selectedImage.set(image)"
                 [attr.aria-label]="'View photo ' + (index + 1)">
                 <img [src]="image.url" alt="">
               </button>
@@ -94,14 +94,21 @@
           </div>
         }
       </section>
-      <ion-modal [isOpen]="selectedImage() !== null" (didDismiss)="selectedImage.set(null)"
+      <ion-modal [isOpen]="selectedImage() !== null" [canDismiss]="!isDeletingPhoto()" (didDismiss)="selectedImage.set(null)"
         aria-label="Photo viewer">
         <ng-template>
           <ion-content>
             <div class="photo-viewer">
-              <ion-button fill="clear" type="button" (click)="selectedImage.set(null)">Close</ion-button>
+              <ion-button fill="clear" type="button" [disabled]="isDeletingPhoto()" (click)="selectedImage.set(null)">Close</ion-button>
               @if (selectedImage(); as image) {
                 <img [src]="image.url" alt="Enlarged task photo">
+                <ion-button fill="clear" color="danger" type="button" [disabled]="isDeletingPhoto()" (click)="deletePhoto()">
+                  {{ isDeletingPhoto() ? 'Deleting...' : 'Delete photo' }}
+                </ion-button>
+                @if (deletePhotoError()) {
+                  <p role="alert">{{ deletePhotoError() }}</p>
+                  <ion-button fill="outline" type="button" (click)="loadImages()">Refresh photos</ion-button>
+                }
               }
             </div>
           </ion-content>
